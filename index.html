@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World · Interactive Architecture Report</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <span class="brand-name">World</span>
+        </div>
+
+        <nav class="nav-tabs" id="navTabs" role="tablist"></nav>
+
+        <div class="topbar-right">
+          <button type="button" class="theme-toggle" id="themeToggle" title="切换浅色 / 深色">
+            <span id="themeIcon"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page" id="pageRoot"></main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
