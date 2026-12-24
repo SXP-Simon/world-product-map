@@ -3,7 +3,6 @@ export const lifecyclePage = {
   tabLabel: "插件架构",
   tabIcon: "layers",
   stageTitle: "World 插件架构",
-  intro: "查看九层源码依赖，跟踪消息与扩展的执行过程，或模拟并发调度、权限隔离和故障恢复。",
   viewBox: "0 0 1180 442",
   simulations: [
     { id: "all", label: "全部模块", icon: "layers" },

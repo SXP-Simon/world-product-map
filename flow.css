@@ -1,0 +1,123 @@
+/* The overview uses five columns, transposed into rows on small screens. */
+.atlas { --card:#fff; --pin:#99aed4; --wire:#acbdd8; --track:#f8faff }
+[data-theme="dark"] .atlas { --card:#212124; --pin:#8993ae; --wire:#5a6277; --track:#151516 }
+.atlas .map-canvas {
+  background:radial-gradient(ellipse at 50% 50%,#778afa0a,transparent 72%),
+    radial-gradient(circle at center,var(--border) .9px,transparent 1px) center/18px 18px,var(--track);
+  padding:0; border-radius:0 0 18px 18px;
+}
+.atlas .sim-bar,.atlas .choose { margin-left:auto }
+.atlas .sim-bar { gap:2px }
+.atlas .stage-header { gap:10px }
+.atlas .layout-toggle { display:none }
+.atlas:not(.as-list) .mobile-map,.as-list .flow,.as-list #spotlight { display:none }
+.atlas:not(.as-list) #spotlight:not([hidden]) { display:block }
+.atlas #spotlight { background:var(--card); border-radius:0 0 18px 18px }
+.atlas #spotlight .arch-jump { margin-top:8px }
+.flow {
+  position:relative; isolation:isolate; display:flex; align-items:stretch; justify-content:space-between;
+  padding:60px 2.6% 32px;
+}
+.wires { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none }
+.wires g { stroke:var(--wire); stroke-linecap:round; stroke-linejoin:round; fill:none; stroke-width:1.6 }
+.wires .tip { stroke-width:1.9; stroke:var(--pin) }
+.wires circle { fill:var(--card); stroke:var(--pin) }
+.wires .packet { display:none; stroke:none; fill:var(--accent) }
+.wires .lit,.wires .lit>* { stroke:var(--accent); stroke-width:2 }
+.wires .travel .packet { display:block; stroke:none; animation:travel 1.6s ease-in-out infinite }
+@keyframes travel { from {offset-distance:1%} to {offset-distance:99%} }
+.tracing .wires g:not(.lit) { opacity:.38 }
+.bank { width:15.6%; display:flex; flex-direction:column; gap:20px; justify-content:center; position:relative }
+.bank:first-of-type { gap:42px }
+.bank h3 { position:absolute; top:-41px; width:100%; justify-content:center; font-size:13px; font-weight:600; color:var(--muted) }
+.bank h3 span { font:12px Consolas,monospace; color:var(--tone) }
+.flow-node {
+  width:100%; min-height:97px; padding:12px 4px; position:relative; gap:7px; flex-direction:column;
+  background:var(--card); color:var(--ink); border-radius:14px;
+  border:1px solid color-mix(in srgb,var(--tone) 9%,var(--border));
+  box-shadow:0 2px 3px #20346506,0 5px 12px -6px #2c437929; line-height:1.4;
+  transition:opacity .18s,box-shadow .18s,border-color .18s;
+}
+.symbol {
+  width:34px; height:34px; display:grid; place-items:center; border-radius:10px;
+  color:var(--tone); background:linear-gradient(145deg,var(--wash),var(--tint));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 10%,transparent);
+}
+.node-label b { font-weight:640; font-size:15px }
+.node-label small { display:block; margin-top:3px; color:var(--muted); font-size:12px }
+.flow-node[data-node="ov-scope"],.flow-node[data-node="ov-deliver"] {
+  background:linear-gradient(145deg,var(--card),var(--wash)); border-color:var(--rim)
+}
+.flow-node:is([data-node="ov-scope"],[data-node="ov-deliver"]) .symbol {
+  color:white; background:linear-gradient(150deg,#739dff,#406ad7);
+  box-shadow:inset 0 1px 2px #ffffff63,0 4px 10px #466dee33;
+}
+.flow-node .order {
+  position:absolute; top:-8px; right:2px; display:grid; place-items:center; border-radius:50%;
+  width:21px; height:21px; background:var(--blue); color:white; font:bold 12px Consolas,monospace;
+  box-shadow:0 0 0 2px var(--card);
+}
+.flow.tracing .flow-node:not(.near) { opacity:.56; box-shadow:none }
+.flow.playing .current .symbol { color:white; background:var(--blue) }
+.flow.tracing .near { border-color:var(--highlight); box-shadow:0 4px 15px -5px var(--rim) }
+.flow.tracing .current,.flow .flow-node:focus-visible {
+  border-color:var(--tone); box-shadow:0 0 0 3px var(--tint),0 6px 18px -6px var(--rim);
+  opacity:1;
+}
+.atlas-links { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:18px }
+.atlas-links a {
+  padding:17px 18px; border-radius:14px; background:var(--surface); color:var(--ink);
+  font-size:15px; font-weight:600; border:1px solid var(--border); gap:16px; box-shadow:var(--shadow)
+}
+.atlas-links a:hover { color:var(--tone); border-color:var(--highlight) }
+.atlas-links a>svg:last-child { color:var(--muted); margin-left:auto }
+.miniature { width:48px; height:34px; color:var(--tone) }
+@media(max-width:1100px) {
+  .flow { padding-inline:2% }
+  .bank { width:16.4% }
+  .node-label small { font-size:11px }
+}
+@media(max-width:959px) {
+  .atlas .layout-toggle { display:flex; height:44px; width:44px; color:var(--text); border:1px solid var(--border); background:var(--surface); border-radius:10px }
+  .as-list .map-canvas { padding:12px }
+  .atlas .stage-header { padding:10px 12px; gap:8px }
+  .atlas-links a { padding:14px 10px; gap:10px; font-size:14px }
+  .miniature { width:36px; height:26px }
+  .node-label small { display:none }
+  .node-label b { font-size:14px }
+  .flow-node { min-height:86px }
+  .flow-node .order { width:18px; height:18px; font-size:11px }
+  .atlas #spotlight { padding:14px 36px 14px 16px; scroll-margin-bottom:10px }
+  .atlas #spotlight button { right:0; top:0; width:44px; height:44px }
+}
+@media(max-width:759px) {
+  .flow { flex-direction:column; padding:21px 4% 22px; gap:34px }
+  .bank,.bank:first-of-type { width:100%; flex-direction:row; gap:3.5% }
+  .bank h3 { display:none }
+  .bank:has(>button:only-of-type) .flow-node,.bank:first-of-type .flow-node {
+    flex-direction:row; gap:8px; min-height:52px; width:55%; padding-inline:5px
+  }
+  .bank:first-of-type .flow-node { width:44% }
+  .bank:has(>button:only-of-type) small { display:block; margin:0; font-size:11px }
+  .bank:has(>button:only-of-type) .node-label { text-align:left }
+  .flow-node { width:31%; min-height:67px; gap:4px; padding:7px 2px; border-radius:11px }
+  .symbol { width:29px; height:29px; border-radius:9px }
+  .symbol svg { width:17px; height:17px }
+  .node-label b { font-size:clamp(13px,3.6vw,15px) }
+  .atlas-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px }
+  .atlas-links a { padding:12px; border-radius:12px }
+}
+@media(max-width:365px) {
+  .flow { gap:27px; padding-inline:3.5% }
+  .flow-node .symbol { width:25px; height:25px }
+  .atlas .stage-header { padding:8px; gap:4px }
+  .atlas .choose select { padding-left:8px; padding-right:25px; font-size:13px }
+  .atlas .layout-toggle { width:38px }
+  .atlas .stage-header h2 { font-size:16px }
+  .atlas-links a { gap:6px; padding:10px; font-size:13px }
+  .miniature { width:30px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .wires .travel .packet { display:none }
+  .flow-node { transition:none }
+}

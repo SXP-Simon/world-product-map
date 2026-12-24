@@ -4,6 +4,7 @@ import { iconHtml } from "./icons.js";
 import { diagram, compactMap, nodeText } from "./diagram-helpers.js";
 import { globeArt } from "./globe.js";
 import { architecture } from "./architecture.js";
+import { connectFlow, traceFlow, architectureLinks } from "./flow.js";
 
 const $ = selector => document.querySelector(selector);
 const root = $("#pageRoot");
@@ -11,8 +12,8 @@ const nav = $("#navTabs");
 const menu = $("#menuToggle");
 const themeKey = "world-product-map-theme";
 const upstream = "https://github.com/Prism-Shadow/penguin-harness-im-connector/blob/dbbc0ca97ea77dd362c5e76fe1001aa92050f5ebb0a7efcf2c987348971c02ab";
-const mobile = matchMedia("(max-width: 959px)");
 let page, sim, linked, step, selected, timer, disposeLab;
+let flow, disconnectFlow;
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -48,7 +49,7 @@ function hero() {
   return `<header class="hero${home?" overview":""}">
     <div class="intro">
       <h1>${home?"World 产品地图":page.stageTitle}</h1>
-      <p>${page.intro}</p>
+      ${page.intro ? `<p>${page.intro}</p>` : ""}
       ${home?`<div class="quick">
         <button class="primary" data-action="demo">${iconHtml("play",15)} 演示自定义指令</button>
         <button data-action="compare">查看平台能力 ${iconHtml("chevronRight",15)}</button>
@@ -93,6 +94,7 @@ function comparison() {
 }
 
 function renderPage() {
+  disconnectFlow?.();
   document.title = `${page.tabLabel} · World 产品地图`;
   nav.innerHTML = PAGES.map(p=>`<a class="nav-tab" href="#${p.id}" ${p===page?'aria-current="page"':""}>
     ${iconHtml(p.tabIcon,16)}${p.tabLabel}</a>`).join("");
@@ -100,18 +102,28 @@ function renderPage() {
   root.innerHTML = `${hero()}
     ${page.id==="lifecycle" ? '<div id="architecture"></div>' : ""}
     <div id="walkthrough">
-    <section class="stage" id="map" aria-label="交互架构图">
+    <section class="stage${page.flow?" atlas":""}" id="map" aria-label="交互架构图">
       <header class="stage-header">
         <h2>${iconHtml(page.id==="overview"?"gitBranch":"play",20)}${page.id==="overview"?page.stageTitle:"流程演示"}</h2>
         <div class="sim-bar">${page.simulations.map(s=>`<button data-sim="${s.id}">${iconHtml(s.icon,16)}${s.label}</button>`).join("")}</div>
         <label class="choose"><select aria-label="切换演示场景">${page.simulations.map(s=>`<option value="${s.id}">${s.id==="all"?"全部模块":s.label}</option>`).join("")}</select>${iconHtml("chevronRight",15)}</label>
+        ${page.flow?`<button class="layout-toggle" data-action="layout" aria-label="切换到列表" title="切换到列表">${iconHtml("list",18)}</button>`:""}
       </header>
       <div id="traceBar"></div>
       <div class="map-canvas">${diagram(page)}<div class="mobile-map"></div></div>
       <div id="spotlight" hidden></div>
-      <div class="hint">${iconHtml("layers",16)}点击模块查看说明，切换场景可逐步演示</div>
     </section>
+    ${page.flow?architectureLinks():""}
     ${comparison()}${report()}</div>`;
+  flow = $(".flow, .arch-svg");
+  disconnectFlow = page.flow ? connectFlow(flow) : null;
+  for (const button of flow.querySelectorAll("[data-node]")) {
+    button.onpointerenter = e=>{
+      if (e.pointerType==="mouse" && !timer && !sim.steps && !linked && !selected)
+        traceFlow(flow,sim,linked,selected,button.dataset.node);
+    };
+    button.onpointerleave = ()=>traceFlow(flow,sim,linked,selected);
+  }
 }
 
 function renderPath() {
@@ -120,7 +132,6 @@ function renderPath() {
   $(".choose select").value = sim.id;
   document.querySelectorAll("[data-sim]").forEach(btn=>btn.setAttribute("aria-pressed",btn.dataset.sim===sim.id && !linked));
   document.querySelectorAll("[data-case]").forEach((btn,i)=>btn.closest(".case").classList.toggle("linked",page.problems[i]===linked));
-  $(".hint").hidden = !!linked || !!sim.steps;
   $(".mobile-map").innerHTML = compactMap(page,sim,linked);
   const bar = $("#traceBar");
   if (linked) {
@@ -140,22 +151,8 @@ function renderPath() {
 }
 
 function sync() {
-  const active = linked?.linkNodes ?? sim.nodes;
-  for (const el of document.querySelectorAll(".arch-node")) {
-    const id = el.dataset.node;
-    const idx = sim.steps?.findIndex(st=>st.node===id) ?? -1;
-    el.classList.toggle("dim", !!active && !active.includes(id) && selected!==id);
-    el.classList.toggle("active", !!active?.includes(id));
-    el.classList.toggle("selected", selected===id);
-    el.setAttribute("aria-pressed",selected===id);
-    el.querySelector(".badge-step").style.display = idx<0 ? "none" : "";
-    el.querySelector(".badge-step text").textContent = idx+1;
-  }
-  for (const edge of document.querySelectorAll(".arch-edge")) {
-    const match = sim.edges?.includes(edge.dataset.edge);
-    edge.classList.toggle("active",!!match);
-    edge.classList.toggle("dim",!!active && !match);
-  }
+  flow.classList.toggle("playing",!!timer);
+  traceFlow(flow,sim,linked,selected);
   for (const row of document.querySelectorAll(".node-row")) {
     const current = row.dataset.node===selected;
     row.setAttribute("aria-expanded",current && !timer);
@@ -167,16 +164,24 @@ function sync() {
     action("prev").disabled = step===0;
     action("next").disabled = step===sim.steps.length-1;
     action("play").innerHTML = timer ? iconHtml("pause",15)+"暂停" : iconHtml("play",15)+"播放";
-    const example = sim.steps[step]?.example;
-    $(".result").textContent = step===null ? sim.result :
-      `${example ? "示例 " : ""}${step+1} / ${sim.steps.length}　${example || sim.result}`;
+    const current = sim.steps[step];
+    const result = $(".result");
+    result.textContent = current ? current.example || current.label : sim.result;
+    if (current) {
+      const counter = document.createElement("b");
+      counter.textContent = `${step+1} / ${sim.steps.length}`;
+      result.prepend(counter);
+    }
     document.querySelectorAll("[data-step]").forEach((btn,i)=>btn.setAttribute("aria-pressed",step===i));
   }
-  const info = page.nodeDetails[selected];
+  const info = !timer && page.nodeDetails[selected];
+  const target = page.flow && info && page.zones.flatMap(z=>z.nodes).find(n=>n.id===selected);
   const spot = $("#spotlight");
   spot.hidden = !info;
   spot.innerHTML = !info ? "" : `<h3>${iconHtml(info.icon,18)}${info.title.replaceAll("<","&lt;")}</h3>
-    ${nodeText(info)}<button data-action="full" aria-label="收起说明">${iconHtml("x")}</button>`;
+    ${nodeText(info)}
+    ${target ? `<a class="arch-jump" href="#${target.link}">${target.more} ${iconHtml("chevronRight",15)}</a>` : ""}
+    <button data-action="full" aria-label="收起说明">${iconHtml("x")}</button>`;
 }
 
 function stop() {
@@ -222,8 +227,8 @@ function activate(node) {
   step = idx>=0 ? idx : null;
   sync();
   if (closing) return;
-  if (mobile.matches) {
-    node.parentElement.scrollIntoView({block:"nearest"});
+  if (node.classList.contains("node-row")) {
+    node.nextElementSibling.scrollIntoView({block:"nearest"});
   }
   else $("#spotlight").scrollIntoView({block:"nearest"});
 }
@@ -254,6 +259,13 @@ root.addEventListener("click", e=>{
     return goStep(step===Number(data.step) ? null : Number(data.step));
   }
   switch (data.action) {
+    case "layout": {
+      const list = $("#map").classList.toggle("as-list");
+      btn.title = list ? "切换到关系图" : "切换到列表";
+      btn.setAttribute("aria-label",btn.title);
+      btn.innerHTML = iconHtml(list ? "gitBranch" : "list",18);
+      break;
+    }
     case "compare": $("#compare").focus({preventScroll:true}); $("#compare").scrollIntoView(); break;
     case "demo": choose("sim-command"); togglePlay(); showMap(); break;
     case "reset": choose("all"); break;

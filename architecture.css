@@ -27,19 +27,20 @@
 .layer-graph>svg>path { stroke-width:1.65; fill:none }
 .layer-graph path.incoming { stroke:var(--incoming); stroke-dasharray:4 4 }
 .layer-graph path.outgoing { stroke:var(--outgoing) }
-.layer-node { display:flex; flex-direction:column; justify-content:center; gap:6px; position:relative; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--muted); box-shadow:var(--shadow) }
+.layer-node { display:flex; flex-direction:column; justify-content:center; gap:3px; position:relative; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--muted); box-shadow:var(--shadow) }
 .layer-node span { display:flex; align-items:center; gap:7px; font:14px Consolas,monospace; color:var(--muted) }
+.layer-node code { color:inherit; opacity:.8; font:12px Consolas,monospace }
 .layer-node strong { font-weight:600; line-height:1.4; font-size:16px }
 .layer-node:is(.incoming,.outgoing) {
   color:var(--ink);
-  background:var(--surface);
-  border-color:color-mix(in srgb,var(--direction-line) 34%,var(--border));
+  background:color-mix(in srgb,var(--direction) 4%,var(--surface));
+  border-color:color-mix(in srgb,var(--direction-line) 45%,var(--border));
 }
 .layer-node:is(.incoming,.outgoing) span,.graph-key span { color:var(--direction) }
 .layer-node:hover,.layer-node:focus-visible { border-color:var(--accent); background:var(--wash); z-index:1 }
 .layer-node[aria-current=true] {
-  background:var(--action); color:var(--on-action); border-color:transparent;
-  box-shadow:none; z-index:2;
+  background:linear-gradient(135deg,#537de2,#355bc4); color:var(--on-action); border-color:transparent;
+  box-shadow:0 0 0 4px var(--tint),0 6px 16px -8px #3659b698; z-index:2;
 }
 .layer-node[aria-current=true] span { color:inherit; font-weight:600 }
 .graph-key { margin-top:23px; display:flex; justify-content:center; gap:25px; color:var(--muted); font-size:13px }
@@ -134,6 +135,7 @@
   .arch-map header>a { font-size:12px; min-height:38px }
   .view-switch a { padding:6px 8px }
   .drawing { padding:18px 12px 12px }
+  .layer-node code { display:none }
   .layer-node { gap:4px; border-radius:9px }
   .layer-node strong { font-size:13px }
   .layer-node span { font-size:12px; gap:4px }

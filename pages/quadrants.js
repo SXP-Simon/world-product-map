@@ -129,10 +129,10 @@ export const quadrantsPage = {
   zones: [
     { x: 8, y: 8, w: 1164, h: 236, label: "四种收发方式",
       nodes: [
-        { id: "qd-1", x: 26, y: 54, w: 540, h: 78, icon: "download", title: "主动拉取", sub: "按需拉取远端历史 / 本机留存 · 游标增量 · 按权限读取" },
-        { id: "qd-2", x: 614, y: 54, w: 540, h: 78, icon: "send", title: "主动推送", sub: "显式发图文 / 表情 / PR 动作 · 不经过被动过滤脚本" },
-        { id: "qd-3", x: 26, y: 150, w: 540, h: 78, icon: "message", title: "被动接收", sub: "绑定最小粒度 origin · 普通消息前置留痕 · 唤醒与合批" },
-        { id: "qd-4", x: 614, y: 150, w: 540, h: 78, icon: "shield", title: "被动回复", sub: "沿 origin 原路回发 · 静默出口 · fail-closed 合规" },
+        { id: "qd-1", x: 26, y: 54, w: 540, h: 78, icon: "download", title: "主动拉取", sub: "按游标读取历史" },
+        { id: "qd-2", x: 614, y: 54, w: 540, h: 78, icon: "send", title: "主动推送", sub: "指定目标发送" },
+        { id: "qd-3", x: 26, y: 150, w: 540, h: 78, icon: "message", title: "被动接收", sub: "按绑定规则唤醒" },
+        { id: "qd-4", x: 614, y: 150, w: 540, h: 78, icon: "shield", title: "被动回复", sub: "沿消息来源回复" },
       ],
     },
     { x: 8, y: 272, w: 1164, h: 210, label: "被动消息的 8 个处理步骤",

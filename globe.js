@@ -4,7 +4,7 @@ import { svgIcon } from "./icons.js";
 export function globeArt() {
   const satellites = [
     [105, 73, "message", "#2469ef", -8], [365, 37, "github", "#202b45", 9],
-    [161, 172, "terminal", "#754aea", -6], [435, 142, "send", "#049c90", 8],
+    [161, 172, "terminal", "#754aea", -6], [435, 142, "send", "#bc6f37", 8],
   ];
   return `<svg class="globe-art" viewBox="0 0 540 220" aria-hidden="true">
     <defs>

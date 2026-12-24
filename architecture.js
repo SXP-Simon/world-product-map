@@ -48,7 +48,7 @@ function layerGraph(index) {
     const label = source ? "，引用 L"+index : target ? "，被 L"+index+" 引用" : "";
     return `<a class="layer-node ${relation}" href="${layerLink(id)}" data-layer="${id}" aria-current="${index===id}"
       aria-label="L${id} ${layer.title}${label}">
-      <span>${iconHtml(layer.icon,19)}L${id}</span><strong>${layer.title}</strong>
+      <span>${iconHtml(layer.icon,19)}L${id}</span><strong>${layer.title}</strong><code>${layer.dir}</code>
     </a>`;
   }).join("");
   return `<div class="layer-graph">
@@ -59,7 +59,7 @@ function layerGraph(index) {
     </svg>
     ${cards}
   </div>
-  <div class="graph-key"><span class="incoming">引用 L${index}</span><span class="outgoing">L${index} 引用</span></div>`;
+  <div class="graph-key"><span class="incoming">引用 L${index} 的层</span><span class="outgoing">L${index} 依赖的层</span></div>`;
 }
 
 function dependencyMap(index) {

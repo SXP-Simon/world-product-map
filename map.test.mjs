@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PAGES } from "./content.js";
-import { compactMap, diagram } from "./diagram-helpers.js";
+import { compactMap, diagram, routeEdge } from "./diagram-helpers.js";
 
 function uniqueIds(items) {
   const ids = new Set(items.map(item => item.id));
@@ -22,6 +22,13 @@ for (const page of PAGES) {
     const edges = uniqueIds(page.edges.map(([id]) => ({id})));
     assert.deepEqual(nodes, new Set(Object.keys(page.nodeDetails)));
     const svg = diagram(page);
+    const cards = page.zones.flatMap(zone=>zone.nodes);
+    for (const [key,path,target] of page.edges) {
+      const {from,to,d} = page.flow ? {from:path,to:target} : routeEdge(path,cards);
+      assert.ok(nodes.has(from) && nodes.has(to), key);
+      assert.ok(svg.includes(`data-from="${from}" data-to="${to}"`),key);
+      if (d) assert.doesNotMatch(d,/NaN|undefined/);
+    }
     const mobile = compactMap(page, page.simulations[0]);
     for (const id of nodes) {
       assert.ok(svg.includes(`data-node="${id}"`), id);
@@ -49,6 +56,19 @@ for (const page of PAGES) {
 
 import { layers, stages, hooks } from "./pages/architecture.js";
 import { architecture } from "./architecture.js";
+
+test("Overview routes move forward and each scenario uses connected stages", ()=>{
+  const {zones,edges,simulations} = PAGES[0];
+  const column = new Map(zones.flatMap((z,i)=>z.nodes.map(n=>[n.id,i])));
+  for (const [id,from,to] of edges) assert.equal(column.get(to),column.get(from)+1,id);
+  for (const scene of simulations.slice(1)) {
+    const path = scene.edges.map(key=>edges.find(([id])=>id===key));
+    const visited = [path[0][1],...path.map(e=>e[2])];
+    path.forEach((edge,i)=>assert.equal(edge[1],visited[i],scene.id));
+    assert.deepEqual(new Set(visited),new Set(scene.nodes));
+    assert.deepEqual(visited.filter(id=>scene.steps.some(s=>s.node===id)),scene.steps.map(s=>s.node));
+  }
+});
 
 test("Architecture distinguishes allowed dependencies from recorded imports", () => {
   assert.equal(layers.length, 9);
