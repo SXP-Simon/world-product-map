@@ -1,0 +1,197 @@
+/* Shared controls */
+#lab { --pad:clamp(18px,2.5vw,32px); font-size:14px; font-variant-numeric:tabular-nums }
+.lab-panel { border:1px solid var(--border); background:var(--surface); border-radius:15px; box-shadow:var(--shadow); overflow:hidden }
+.lab-panel header,.lab-tools,.approval-actions,.fault-actions,.person,.waiting-job,.receipts>div,.policy-line,.watermark {
+  display:flex; align-items:center; gap:10px;
+}
+.lab-panel header,.policy-line,.job-buttons,.approval-actions { justify-content:space-between }
+.tools h3 svg,.offline h3 svg,.policy-line .good { color:var(--sky) }
+.worker h3 svg,.approval h3 svg { color:var(--iris) }
+.versions h3 svg { color:var(--apricot) }
+.lab-panel h3 { font-size:17px; gap:9px; font-weight:640 }
+#lab button,.batch-count {
+  min-height:40px; padding:0 14px; border-radius:8px; border:1px solid var(--border);
+  color:var(--text); font-size:14px; font-weight:550; background:var(--surface);
+}
+#lab .square { width:42px; padding:0; border:0; color:var(--muted) }
+#lab button:disabled { opacity:.44; cursor:default }
+#lab button:hover:not(:disabled) { border-color:var(--line); background:var(--wash) }
+.options,.player,.job-buttons,.approval-actions>div { display:flex; align-items:center; gap:6px }
+.options { border-radius:10px; padding:4px; background:var(--structure) }
+#lab .options button {
+  flex:1; color:var(--muted); border:1px solid transparent; min-height:36px;
+  background:none; white-space:nowrap; padding:0 14px; border-radius:7px;
+}
+#lab .options [aria-pressed=true] { color:var(--accent); background:var(--surface); border-color:var(--tint-border); box-shadow:0 1px 2px #1819200a }
+.policy-line b { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--tint) }
+.policy-line b.bad { background:color-mix(in srgb,var(--danger) 8%,var(--surface)) }
+.policy-line b svg { width:15px; height:15px }
+.good,.bad { display:inline-flex; align-items:center; gap:5px; color:var(--accent); font-weight:550 }
+.bad { color:var(--danger) }
+.sources { margin-top:12px }
+.sources summary { font-size:14px; color:var(--text); min-height:50px }
+.sources>div { display:flex; align-items:baseline; justify-content:space-between; gap:18px; padding:11px 0; color:var(--text); border-top:1px solid var(--border) }
+.sources a { color:var(--accent); font:13px/1.5 Consolas,monospace; flex-shrink:0 }
+
+/* One horizontal time scale for all sessions */
+.lab-tools { padding:18px var(--pad); border-bottom:1px solid var(--border) }
+.timeline { --label:142px; padding:20px var(--pad) 24px; background:var(--canvas) }
+.time-axis { display:grid; grid-template-columns:var(--label) 1fr; align-items:center; padding:0 15px 10px; color:var(--muted); font:13px Consolas,monospace }
+.time-axis b { color:var(--ink); font-size:16px }
+.time-axis div { display:flex; justify-content:space-between }
+.time-axis div span { width:0; white-space:nowrap; display:flex; justify-content:center }
+.lanes { position:relative }
+.lane { display:grid; grid-template-columns:44px 1fr; align-items:stretch; gap:14px; padding:6px 15px; border:1px solid var(--border); border-radius:11px; background:var(--surface) }
+.lane+.lane { margin-top:10px }
+[data-theme="dark"] .batch-count option { background:#222; color:var(--ink) }
+.lane>b { display:grid; place-items:center; background:var(--paper); font:600 16px Consolas,monospace; color:var(--tone); border-radius:6px }
+.time-row { display:grid; grid-template-columns:calc(var(--label) - 58px) 1fr; min-height:52px; align-items:center }
+.time-name { display:flex; align-items:center; gap:7px; color:var(--text) }
+.time-name svg,.session header h3,.person svg { color:var(--tone) }
+.track { position:relative; height:100%; display:flex; align-items:center; background:linear-gradient(to right,var(--border) 1px,transparent 1px) 0 0/var(--tick) 100%; border-right:1px solid var(--border) }
+.time-bar {
+  position:absolute; display:flex; align-items:center; justify-content:center; min-width:4px; height:32px;
+  border-radius:7px; color:var(--text); font-size:13px; font-weight:550; overflow:hidden; white-space:nowrap;
+}
+.time-bar span { display:flex; align-items:center; position:relative; z-index:1 }
+.time-bar.active { background:var(--chip); color:var(--tone); box-shadow:inset 0 0 0 1px var(--highlight) }
+.time-bar.active i { position:absolute; left:0; height:100%; max-width:100%; background:color-mix(in srgb,var(--dye) 27%,transparent) }
+.time-bar.pending { background:repeating-linear-gradient(-45deg,var(--structure) 0 3px,var(--wash) 3px 7px); border:1px dashed var(--line) }
+.time-bar.done { background:var(--structure); color:var(--ink) }
+.time-bar.stopped { color:var(--danger); background:color-mix(in srgb,var(--danger) 13%,var(--surface)) }
+.playhead { position:absolute; inset:-5px 16px -5px calc(var(--label) + 16px); pointer-events:none }
+.playhead input { position:absolute; left:calc(var(--start) - 8px); top:0; width:calc(100% - var(--start) - var(--end) + 16px); height:100%; cursor:ew-resize; opacity:0; pointer-events:auto; z-index:2; touch-action:pan-y }
+.playhead:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:3px; border-radius:4px }
+.playhead i { opacity:.92; position:absolute; top:0; bottom:0; left:var(--cursor); width:1.5px; background:var(--accent) }
+.playhead i::before { content:""; position:absolute; width:8px; height:8px; border-radius:50%; background:var(--accent); top:-3px; left:-3px }
+.sessions { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border-top:1px solid var(--border) }
+.session,.access section,.versions,.offline { padding:var(--pad) }
+.session+.session,.worker { border-left:1px solid var(--border) }
+.session header { margin-bottom:16px }
+.session header span { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px }
+.pulse { width:7px; height:7px; background:var(--tone); border-radius:50% }
+.person { color:var(--muted); font-size:13px; gap:7px }
+.person span { margin-left:auto; font-family:Consolas,monospace }
+.current-job strong { display:block; font-size:19px; line-height:1.5; margin:5px 0 16px; font-weight:600 }
+#lab .job-buttons button { min-height:36px; font-size:13px; padding:0 11px }
+#lab [data-lab=abort] { font:14px Consolas,monospace; color:var(--danger) }
+.waiting-job,.idle { padding:14px 0 0; margin-top:16px; color:var(--muted); border-top:1px solid var(--border) }
+.idle { display:flex; align-items:center; gap:7px; border:0 }
+.receipts { padding:10px var(--pad); border-top:1px solid var(--border) }
+.receipts>div { min-height:44px; font-size:14px }
+.receipts time,.receipts svg { color:var(--muted) }
+.receipts b { font-weight:550; min-width:154px }
+
+/* Independent member and worker boundaries */
+.access { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.worker { grid-row:1; grid-column:2 }
+.approval { grid-column:1/-1 }
+.tools,.worker { display:flex; flex-direction:column; gap:12px }
+.tools h3,.worker h3 { margin-bottom:5px }
+.policy-line { min-height:46px; border-bottom:1px solid var(--border); color:var(--text) }
+.policy-line:last-child { border-bottom:none }
+.approval { border-top:1px solid var(--border); background:var(--canvas) }
+.approval-track,.revision,.failure-meter { display:flex; align-items:center; gap:12px }
+.approval-track { padding:20px 0; font-weight:550 }
+.approval-track i,.revision i,.watermark i { flex:1; height:1px; background:var(--line); position:relative }
+.approval-track i::after,.revision i::after,.watermark i::after {
+  content:""; position:absolute; right:0; top:-3px; width:6px; height:6px; border:solid var(--line); border-width:1px 1px 0 0; transform:rotate(45deg)
+}
+.approval-track i.passed { background:var(--accent); height:2px }
+.approval-actions { flex-wrap:wrap }
+
+/* Version transitions and offline delivery */
+.recovery-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.recovery-grid section { display:flex; flex-direction:column; gap:18px }
+.version-path { border-block:1px solid var(--border); padding:22px 0 }
+.version-path>b { font:600 16px Consolas,monospace }
+.revision { margin:20px 0; padding:14px 10px; background:var(--canvas) }
+.revision span { display:grid; place-items:center; background:var(--wash); font-weight:600; padding:10px 15px; border-radius:9px }
+.revision .live-rev { background:color-mix(in srgb,var(--iris) 10%,var(--surface)); color:var(--iris); border:1px solid color-mix(in srgb,var(--iris) 36%,var(--surface)) }
+.revision .broken { text-decoration:line-through; color:var(--danger) }
+.failure-meter { gap:6px; color:var(--text); min-height:24px }
+.failure-meter i { width:30px; height:6px; background:var(--structure); border-radius:3px }
+.failure-meter .failed { background:var(--danger) }
+.failure-meter strong { margin-left:auto; font-weight:550 }
+.backup { display:flex; gap:8px; align-items:center; min-height:42px; cursor:pointer; color:var(--text) }
+.backup input { accent-color:var(--action); width:17px; height:17px }
+.fault-actions { margin-top:auto }
+.fault-actions button { flex:1 }
+.watermark { gap:15px; color:var(--text) }
+.watermark b { font:600 15px Consolas,monospace }
+.backlog>div { display:flex; gap:10px; align-items:center; border-top:1px solid var(--border); min-height:48px }
+.backlog time { color:var(--muted); min-width:80px; display:inline-block; font-size:13px }
+.backlog code { margin-left:auto; color:var(--muted); font-size:13px }
+.backlog>strong { display:block; color:var(--text); margin-bottom:10px }
+.batch>div { display:grid; border-right:1px solid var(--border); gap:6px; padding:6px 5px 6px 0; flex:1; margin:6px 0 }
+.batch>b,.batch>span { font-size:13px; white-space:nowrap }
+.batch>span { color:var(--muted) }
+#lab .batch-count { padding:0 8px }
+
+@media(max-width:920px) {
+  #lab { --pad:18px }
+  #lab .options button { padding-inline:8px }
+  .timeline { --label:120px }
+  .time-row { grid-template-columns:calc(var(--label) - 50px) 1fr }
+  .lane { grid-template-columns:40px 1fr; gap:10px }
+  .batch { flex-wrap:wrap }
+  .batch>div { min-width:134px }
+  .batch time { min-width:65px }
+}
+@media(max-width:760px) {
+  #lab { --pad:15px }
+  .recovery-grid { grid-template-columns:1fr; gap:12px }
+  .sessions { grid-auto-flow:row }
+  .access { display:flex; flex-direction:column }
+  .session+.session,.worker { border-left:none; border-top:1px solid var(--border) }
+  .lab-panel h3 { font-size:16px }
+  .lab-panel header { gap:6px }
+  #lab button,#lab .job-buttons button,#lab .options button,#lab .batch-count { min-height:44px }
+  .options { padding:2px; gap:2px }
+  .lab-tools { padding:10px var(--pad) }
+  .sources>div { display:grid; gap:2px }
+  .sources a { min-height:38px }
+  .person span { font-size:13px }
+  .current-job strong { font-size:16px; margin:3px 0 9px }
+  .session header { margin-bottom:9px }
+  .waiting-job,.idle { padding-top:9px; margin-top:10px; font-size:13px }
+  .receipts>div { display:grid; gap:4px 10px; grid-template-columns:22px 16px 1fr; padding-block:6px }
+  .receipts span { grid-column:3 }
+  .tools,.worker { gap:8px }
+  .policy-line { min-height:37px }
+  .approval-track { padding:10px 0 18px }
+  .approval-actions>div { flex:1 1 100% }
+  .approval-actions button { flex:1 }
+  .recovery-grid section { gap:12px }
+  .fault-actions { gap:6px }
+  .version-path { padding:14px 0 }
+  .revision { margin:14px 0; padding:8px 0 }
+  .revision span { padding:7px 10px }
+  .backlog>div { min-height:40px; gap:7px }
+}
+@media(max-width:540px) {
+  .lab-tools { flex-wrap:wrap }
+  .lab-tools .options,.player { width:100% }
+  .player [data-lab=play] { flex:1 }
+  .timeline { --label:78px; padding:12px 9px 16px }
+  .time-axis { font-size:11px; padding:0 11px 9px }
+  .time-axis b { font-size:14px }
+  .lane { grid-template-columns:23px 1fr; padding:3px 10px; gap:7px }
+  .lane>b { font-size:13px }
+  .lane+.lane { margin-top:6px }
+  .time-row { grid-template-columns:48px 1fr; min-height:38px }
+  .time-name { font-size:13px }
+  .time-name svg { display:none }
+  .time-bar { font-size:12px; height:26px; border-radius:5px }
+  .playhead { inset:-3px 11px -3px calc(var(--label) + 11px) }
+  .backlog time { min-width:68px }
+}
+@media(max-width:380px) {
+  #lab { --pad:11px }
+  #lab .options button,#lab button { font-size:13px; padding-inline:6px }
+  .batch>div { min-width:115px; font-size:12px }
+  .batch>span,.batch>b { font-size:12px }
+  .batch time { min-width:60px; font-size:11px }
+  .revision { gap:6px }
+  .revision span { padding:6px 8px }
+}

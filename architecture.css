@@ -1,0 +1,178 @@
+#architecture { scroll-margin-top:76px }
+.arch-nav { display:flex; align-items:center; gap:clamp(15px,2.4vw,36px); margin:14px 0 18px; border-bottom:1px solid var(--border) }
+.arch-nav a { position:relative; min-height:45px; color:var(--muted); font-size:14px; justify-content:center; gap:6px }
+.arch-nav a:nth-child(5) { margin-left:auto }
+.arch-nav a:hover,.arch-nav [aria-current=true] { color:var(--ink) }
+.arch-nav [aria-current=true] { font-weight:600; color:var(--accent) }
+.arch-nav [aria-current=true]::after { content:""; position:absolute; height:2px; bottom:-1px; inset-inline:0; background:var(--action); border-radius:2px }
+.arch-board { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(365px,1fr); border:1px solid var(--border); background:var(--surface); border-radius:14px; box-shadow:var(--shadow); overflow:hidden }
+.arch-map { display:flex; flex-direction:column }
+.arch-map header { display:flex; align-items:center; gap:12px; padding:0 24px; height:66px; border-bottom:1px solid var(--border) }
+.arch-map header>a,.arch-jump,.arch-files a,.arch-notes a { color:var(--muted); font-size:13px; gap:5px }
+.arch-jump { color:var(--accent); font-weight:600; font-size:14px; margin-top:18px }
+.arch-map header a:hover,.arch-jump:hover,.arch-files a:hover,.arch-notes a:hover { color:var(--ink) }
+.view-switch { margin-left:auto; display:flex; gap:2px; padding:3px; border-radius:9px; background:var(--structure) }
+.view-switch a { font-size:13px; padding:4px 10px; gap:5px; color:var(--muted); border:1px solid transparent; border-radius:7px }
+.view-switch [aria-current=true] { background:var(--surface); border-color:var(--tint-border); color:var(--accent); box-shadow:0 1px 2px #00000008 }
+.drawing { padding:26px; flex:1; display:flex; flex-direction:column; justify-content:center; background:var(--canvas) }
+.drawing:has(.deps) { background:var(--surface); padding:18px }
+.layer-graph,.graph-key {
+  --incoming:color-mix(in srgb,var(--sky) 73%,var(--surface));
+  --outgoing:color-mix(in srgb,var(--apricot) 60%,var(--surface));
+}
+.incoming { --direction:var(--sky); --direction-line:var(--incoming) }
+.outgoing { --direction:var(--apricot); --direction-line:var(--outgoing) }
+.layer-graph { position:relative; display:grid; grid-template-columns:repeat(3,28%); grid-template-rows:repeat(3,22%); gap:17% 8%; height:clamp(342px,31vw,398px) }
+.layer-graph>svg { position:absolute; width:100%; height:100%; pointer-events:none; overflow:visible }
+.layer-graph>svg>path { stroke-width:1.65; fill:none }
+.layer-graph path.incoming { stroke:var(--incoming); stroke-dasharray:4 4 }
+.layer-graph path.outgoing { stroke:var(--outgoing) }
+.layer-node { display:flex; flex-direction:column; justify-content:center; gap:6px; position:relative; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--muted); box-shadow:var(--shadow) }
+.layer-node span { display:flex; align-items:center; gap:7px; font:14px Consolas,monospace; color:var(--muted) }
+.layer-node strong { font-weight:600; line-height:1.4; font-size:16px }
+.layer-node:is(.incoming,.outgoing) {
+  color:var(--ink);
+  background:var(--surface);
+  border-color:color-mix(in srgb,var(--direction-line) 34%,var(--border));
+}
+.layer-node:is(.incoming,.outgoing) span,.graph-key span { color:var(--direction) }
+.layer-node:hover,.layer-node:focus-visible { border-color:var(--accent); background:var(--wash); z-index:1 }
+.layer-node[aria-current=true] {
+  background:var(--action); color:var(--on-action); border-color:transparent;
+  box-shadow:none; z-index:2;
+}
+.layer-node[aria-current=true] span { color:inherit; font-weight:600 }
+.graph-key { margin-top:23px; display:flex; justify-content:center; gap:25px; color:var(--muted); font-size:13px }
+.graph-key span { display:flex; align-items:center; gap:8px }
+.graph-key span::before { content:""; width:24px; height:0; border-top:2px dashed var(--incoming) }
+.graph-key .outgoing::before { border-top:2px solid var(--outgoing) }
+.dep-head,.dep-row { display:grid; grid-template-columns:minmax(132px,1fr) repeat(9,minmax(0,.28fr)); text-align:center; align-items:center; padding-inline:10px; gap:0 }
+.dep-head { font:13px/32px Consolas,monospace; color:var(--muted); background:var(--wash); border-radius:8px; margin-bottom:5px }
+.dep-head>span:first-child { font:12px "Segoe UI","Microsoft YaHei",sans-serif; text-align:left }
+.dep-row { min-height:40px; font-size:14px; font-weight:550; color:var(--text); border-radius:8px; border:1px solid transparent }
+.dep-name { display:flex; align-items:center; gap:12px }
+.dep-name b,.arch-detail dd a { font:600 13px/25px Consolas,monospace; text-align:center; min-width:32px; border-radius:6px; background:var(--wash); color:var(--muted) }
+.dep-row:hover,.arch-flow a:hover { background:var(--wash) }
+.dep-cell { display:inline-block; width:12px; height:12px; border-radius:4px; justify-self:center }
+.dep-cell.empty { width:4px; height:4px; background:var(--border) }
+.dep-cell.allowed { border:2px solid var(--apricot) }
+.dep-cell.used { background:color-mix(in srgb,var(--sky) 65%,var(--surface)) }
+.dep-row[aria-current=true] .used { background:var(--accent) }
+.dep-key { display:flex; justify-content:center; gap:7px; align-items:center; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); font-size:12px; color:var(--muted) }
+.dep-key span:not(:first-child) { margin-left:10px }
+.dep-row[aria-current=true] { background:var(--tint); color:var(--accent); border-color:var(--tint-border) }
+.arch-flow a[aria-current=true] {
+  color:var(--accent); background:var(--tint); border-color:var(--connector);
+}
+.dep-row[aria-current=true] b,.arch-flow a[aria-current=true]>span { background:var(--action); color:var(--on-action); }
+.arch-detail { border-left:1px solid var(--border); padding:28px 30px; min-width:0 }
+.detail-title { display:flex; gap:13px; align-items:center; margin-bottom:18px }
+.detail-title>span { width:44px; height:44px; background:var(--tint); border-radius:12px; display:grid; place-items:center; color:var(--accent); flex-shrink:0 }
+.detail-title h3 { display:block; font-size:19px; line-height:1.4; font-weight:650 }
+.detail-title code { font:14px Consolas,monospace; color:var(--muted) }
+.arch-detail p,.arch-notes p { font-size:14px; line-height:1.85; color:var(--text) }
+.arch-detail dl { padding:14px 0; margin:17px 0; border-block:1px solid var(--border); display:grid; gap:8px }
+.arch-detail dl>div,.arch-detail dd { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:13px }
+.arch-detail dt { color:var(--muted); width:62px }
+.arch-detail dd a {
+  justify-content:center; font-weight:500; border:1px solid transparent;
+  color:var(--relation,var(--text)); background:color-mix(in srgb,var(--relation,var(--text)) 9%,var(--surface));
+}
+.arch-detail dl>div:nth-last-child(2) { --relation:var(--apricot) }
+.arch-detail dl>div:last-child { --relation:var(--sky) }
+.arch-detail dd a:hover { border-color:var(--line); background:var(--tint) }
+.arch-detail p+p { margin-top:15px }
+.arch-files { display:flex; gap:6px 18px; flex-wrap:wrap; padding-top:16px; border-top:1px solid var(--border); margin-top:18px }
+.arch-files a { font:13px/1.6 Consolas,monospace; color:var(--accent) }
+.arch-notes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px; margin-top:24px }
+.arch-notes .case { display:block; padding:8px 18px }
+.arch-notes .case a { margin:8px 0 }
+@media (max-width:860px) {
+  .arch-notes { grid-template-columns:1fr; gap:10px }
+}
+.arch-flow { display:grid; gap:12px 14%; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.arch-flow a { --phase:var(--sky); display:grid; grid-template-columns:auto 1fr; align-content:center; gap:2px 12px; position:relative; padding:12px 6%; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow); border-radius:10px; min-height:66px }
+.arch-flow a:nth-child(n+3) { --phase:var(--iris) }
+.arch-flow:not(.hook-flow) a:nth-child(n+7),.hook-flow a:nth-child(n+4) { --phase:var(--apricot) }
+.arch-flow a>span { display:grid; place-items:center; color:var(--phase); background:color-mix(in srgb,var(--phase) 11%,var(--surface)); border-radius:7px; width:30px; height:30px; font:600 13px Consolas,monospace }
+.arch-flow strong { font-size:15px; font-weight:600; text-wrap:balance }
+.arch-flow:not(.hook-flow) { row-gap:35px }
+.arch-flow:not(.hook-flow) a:nth-child(4n+3) { grid-column:2 }
+.arch-flow:not(.hook-flow) a:nth-child(4) { grid-area:2/1 }
+.arch-flow:not(.hook-flow) a:nth-child(8) { grid-area:4/1 }
+.arch-flow:not(.hook-flow) a:not(:last-child)::after { content:""; position:absolute; width:23%; height:10px; left:105%; background:var(--line); clip-path:polygon(0 44%,calc(100% - 6px) 44%,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,calc(100% - 6px) 56%,0 56%) }
+.arch-flow:not(.hook-flow) a:nth-child(4n+3)::after { left:auto; right:105%; transform:rotate(180deg) }
+.arch-flow:not(.hook-flow) a:nth-child(even)::after { width:24px; left:calc(50% - 12px); top:calc(100% + 13px); transform:rotate(90deg) }
+.hook-flow { gap:20px }
+.hook-flow a { min-height:82px }
+.hook-flow strong { font:600 16px Consolas,monospace }
+.hook-flow a:last-child { border-style:dashed }
+@media(max-width:1100px) {
+  .arch-map header { padding-inline:18px }
+  .arch-detail,.drawing { padding:20px }
+  .arch-board { grid-template-columns:minmax(0,1.45fr) minmax(335px,1fr) }
+  .arch-flow a { gap:3px 8px }
+  .arch-flow strong { font-size:14px }
+}
+@media(max-width:860px) {
+  #architecture { scroll-margin-top:62px }
+  .arch-board { grid-template-columns:minmax(0,1fr) }
+  .arch-detail { border-left:none; border-top:1px solid var(--border) }
+  .arch-detail dd a { min-width:38px; line-height:34px }
+  .arch-files a,.arch-jump { min-height:34px }
+  .layer-graph { height:clamp(244px,60vw,356px) }
+  .arch-nav { gap:0; justify-content:space-between; margin:6px 0 14px }
+  .arch-nav a:nth-child(5) { margin-left:0 }
+}
+@media(max-width:660px) {
+  .arch-nav { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0; border:0; margin:4px 0 9px }
+  .arch-nav a { min-height:42px; font-size:14px; grid-column:span 3; gap:5px }
+  .arch-nav a:nth-child(n+5) { grid-column:span 4 }
+  .arch-nav [aria-current=true]::after { display:none }
+  .arch-nav [aria-current=true] { background:var(--tint); border-radius:9px }
+  .arch-map header { height:56px; padding-inline:14px; gap:8px }
+  .arch-map header>a { font-size:12px; min-height:38px }
+  .view-switch a { padding:6px 8px }
+  .drawing { padding:18px 12px 12px }
+  .layer-node { gap:4px; border-radius:9px }
+  .layer-node strong { font-size:13px }
+  .layer-node span { font-size:12px; gap:4px }
+  .layer-node svg { height:15px; width:15px }
+  .layer-graph>svg>path { stroke-width:2.35 }
+  .graph-key { margin-top:15px; font-size:12px }
+  .graph-key span::before { width:19px }
+  .arch-detail { padding:17px }
+  .detail-title { margin-bottom:11px }
+  .detail-title h3 { font-size:17px }
+  .detail-title>span { width:39px; height:39px; border-radius:10px }
+  .arch-detail dl { padding:10px 0; margin:13px 0; gap:5px }
+  .arch-detail dt { width:56px }
+  .arch-detail dd { flex:1; gap:4px }
+  .arch-detail dd a { min-width:34px }
+  .drawing:has(.deps) { padding:8px }
+  .dep-head,.dep-row { grid-template-columns:98px repeat(9,1fr); padding-inline:2px; font-size:12px }
+  .dep-head span span { display:none }
+  .dep-name { gap:5px }
+  .dep-name b { min-width:22px; font-size:12px }
+  .dep-row { min-height:36px }
+  .dep-cell { width:9px; height:9px; border-radius:3px }
+  .dep-key { font-size:11px; gap:4px; margin:5px 0; padding-top:8px }
+  .dep-key span:not(:first-child) { margin-left:4px }
+  .arch-flow a { padding:8px 4px; gap:1px 6px; min-height:49px }
+  .arch-flow strong,.hook-flow strong { font-size:13px }
+  .arch-flow a>span { width:22px; height:24px; font-size:12px }
+  .arch-flow:not(.hook-flow) { row-gap:27px }
+  .arch-flow:not(.hook-flow) a:nth-child(even)::after { top:calc(100% + 9px); width:20px; left:calc(50% - 10px) }
+  .hook-flow { gap:10px }
+  .hook-flow a { min-height:55px }
+}
+@media(max-width:385px) {
+  .arch-nav a { font-size:13px }
+  .view-switch svg { display:none }
+  .arch-flow a { gap:3px }
+  .arch-flow:not(.hook-flow) a { grid-template-columns:18px 1fr; padding:7px 2px }
+  .arch-flow:not(.hook-flow) a>span { width:18px; height:21px; font-size:11px; border-radius:5px }
+  .arch-flow strong { font-size:12px }
+  .layer-node strong { font-size:12px }
+  .arch-detail { padding:14px }
+}
