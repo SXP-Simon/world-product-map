@@ -93,9 +93,9 @@ export function changeAccess(s, action, value) {
 }
 
 export const versions = [
-  { name:"过滤规则", file:"redact.mjs", previous:"r7", current:"r8", limit:3 },
-  { name:"常驻扩展", file:"point-checkin.mjs", previous:"r12", current:"r13", limit:3 },
-  { name:"插件本体", file:"@penguinharness/world", previous:"v1", current:"v2", limit:1 },
+  { name:"过滤规则", target:"过滤脚本", previous:"r7", current:"r8", limit:3 },
+  { name:"常驻扩展", target:"自定义扩展", previous:"r12", current:"r13", limit:3 },
+  { name:"插件本体", target:"World 运行时", previous:"v1", current:"v2", limit:1 },
 ];
 
 export function createRecovery() {

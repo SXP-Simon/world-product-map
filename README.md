@@ -2,11 +2,11 @@
 
 [线上版本](https://heliannuits.me/world-product-map/) · [World 插件](https://github.com/Prism-Shadow/penguin-harness-im-connector)
 
-六个章节演示消息路由、收发、扩展、接入和插件生命周期。桌面端使用 SVG，窄屏按分组或场景步骤纵向展示。所有演示使用静态示例数据，不连接机器人，也不会真正发送消息、调用模型或执行审批。
+六个章节演示消息路由、收发、扩展、接入和插件生命周期。桌面端使用 SVG，窄屏按分组或场景步骤纵向展示。扩展示例只展示触发、授权和执行机制，具体指令与业务规则由用户定义。所有演示使用静态示例数据，不连接机器人，也不会真正发送消息、调用模型或执行审批。
 
 ## 本地预览
 
-在仓库根目录启动任意静态服务器，例如运行 `python -m http.server 4173 --bind 127.0.0.1`。访问 [总览](http://127.0.0.1:4173/#overview)、[群聊签到](http://127.0.0.1:4173/#overview/sim-checkin) 或 [首次接入](http://127.0.0.1:4173/#onboarding/ob-day0)。
+在仓库根目录启动任意静态服务器，例如运行 `python -m http.server 4173 --bind 127.0.0.1`。访问 [总览](http://127.0.0.1:4173/#overview)、[自定义指令](http://127.0.0.1:4173/#overview/sim-command) 或 [首次接入](http://127.0.0.1:4173/#onboarding/ob-day0)。
 
 ## 更新内容
 

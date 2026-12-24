@@ -23,16 +23,16 @@ export const onboardingPage = {
     },
     {
       id: "ob-ext",
-      label: "安装扩展",
+      label: "自定义扩展",
       icon: "zap",
-      nodes: ["ob-web", "ob-im", "ob-pack", "ob-group"],
+      nodes: ["ob-web", "ob-pack", "ob-group"],
       edges: ["ob-e-w-p", "ob-e-p-g"],
       steps: [
-        { node: "ob-web", label: "查看随包扩展" },
-        { node: "ob-pack", label: "选择并安装" },
+        { node: "ob-web", label: "编写或导入扩展" },
+        { node: "ob-pack", label: "检查权限并试跑" },
         { node: "ob-group", label: "指定允许使用的群" },
       ],
-      result: "安装和按群启用可以分开管理。",
+      result: "先验证处理结果，再选择允许使用的群。",
     },
     {
       id: "ob-approve",
@@ -56,7 +56,7 @@ export const onboardingPage = {
       steps: [
         { node: "ob-cli", label: "探测本机服务" },
         { node: "ob-onboard", label: "接入账号并设置绑定" },
-        { node: "ob-pack", label: "安装与试跑扩展" },
+        { node: "ob-pack", label: "创建与试跑扩展" },
       ],
       result: "可用 --server 显式指定服务。",
     },
@@ -103,8 +103,8 @@ export const onboardingPage = {
     },
     "ob-pack": {
       icon: "package",
-      title: "按需精选包 & AI 自主编包",
-      plain: "随包附带群聊梳理、多源资讯、读空气、签到 4 套零依赖精选包，可按需安装；遇到个性需求直接跟 AI 描述，AI 先自省当前能力再现场写包并自动试跑。",
+      title: "创建与试跑自定义扩展",
+      plain: "可以自己编写、让 AI 协助生成，或导入已有代码。配置触发条件、处理逻辑和权限后，先用模拟消息试跑，再按群启用。",
       points: [],
     },
     "ob-inbox": {
@@ -131,7 +131,7 @@ export const onboardingPage = {
     },
     { x: 852, y: 8, w: 320, h: 434, label: "扩展与审批",
       nodes: [
-        { id: "ob-pack", x: 874, y: 98, w: 276, h: 108, icon: "package", title: "精选包与自定义扩展", sub: "按群开关 · 多文件对比回滚" },
+        { id: "ob-pack", x: 874, y: 98, w: 276, h: 108, icon: "package", title: "自定义扩展", sub: "编写与试跑 · 按群启用" },
         { id: "ob-inbox", x: 874, y: 258, w: 276, h: 108, icon: "check", title: "统一待处理中心", sub: "高危审批 / 提问卡双端同步" },
       ],
     },
@@ -150,8 +150,8 @@ export const onboardingPage = {
   problems: [
     { icon: "lock", title: "发完第一条私聊，就能远程管理了吗？", linkNodes: ["ob-owner", "ob-web", "ob-cli"],
       text: "私聊只产生候选人。请在本机核对平台、机器人和发送者，用桌面端或 penguin world auth claim-owner 确认身份。", source: "src/agent/tool-defs-onboard.ts" },
-    { icon: "package", title: "可以先试哪些现成扩展？", linkNodes: ["ob-pack", "ob-group"],
-      text: "随包提供群聊梳理、多源资讯、读空气和每日签到。用 penguin world ext packs 查看列表，按需要安装并选择允许使用的群。", source: "src/engine/extension-packs.ts" },
+    { icon: "package", title: "试跑会给群里发消息吗？", linkNodes: ["ob-pack", "ob-group"],
+      text: "选择目标群，用模拟消息连续试跑。试跑期间的键值和文件只在临时环境中保留，结束后清除，回复也不会发到群里。", source: "docs/world-extension-runtime.md#L88-L100" },
   ],
   comparison: {
     title: "桌面、聊天和终端分别能做什么？",
@@ -161,7 +161,7 @@ export const onboardingPage = {
       ["首次认主", "核对候选人并确认", "发送私聊，等待本机确认", "penguin world auth owners"],
       ["审批与提问卡", "顶栏统一「待处理中心」抽屉", "飞书 / DC / TG 原生按钮 · QQ / GitHub 编号文本", "penguin world approvals ls"],
       ["日常控群与调度", "简洁视图单列下钻 + 预填底部输入框", "自然语言调工具 + /stop /status /relay /help", "penguin world status"],
-      ["扩展与版本演进", "一键精选包 · 宽屏多文件 Diff · 多步试跑", "自然语言调用扩展 + 让 AI 现场写包升级", "penguin world ext packs"],
+      ["扩展与版本演进", "编写与导入 · 多步试跑 · 版本对比", "调用已启用的指令，或请 AI 协助编写扩展", "penguin world ext ls"],
     ],
   },
 };

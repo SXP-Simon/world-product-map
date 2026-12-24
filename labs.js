@@ -131,11 +131,11 @@ function accessView(a,base) {
       </div>
     </section>
     <section class="worker">
-      <header><h3>${icon("package",19)} 天气扩展</h3></header>
+      <header><h3>${icon("package",19)} 自定义扩展</h3></header>
       ${options("Worker 隔离模式","worker",["受限进程","标准进程"],a.worker)}
       <div class="policy-list">
         ${status("读取缓存 · ctx.kv",p.kv)}
-        ${status("查询天气 · ctx.fetch",p.fetch)}
+        ${status("访问网络 · ctx.fetch",p.fetch)}
         ${status("调用平台 · ctx.action",p.action)}
       </div>
     </section>
@@ -166,7 +166,7 @@ function recoveryView(s,base) {
       <header><h3>${icon("history",19)} 版本回滚</h3>${completed?"":button("retry",icon("rotateCcw"),"","square",'aria-label="重置版本"')}</header>
       ${options("更新对象","layer",versions.map(v=>v.name),s.layer)}
       <div class="version-path">
-        <b>${v.file}</b>
+        <b>${v.target}</b>
         <div class="revision">
           <span>${s.noBackup?"无快照":v.previous}</span><i></i>
           <span class="${s.restored?"broken":host&&!s.loaded?"":"live-rev"}">${v.current}</span>

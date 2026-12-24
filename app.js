@@ -50,7 +50,7 @@ function hero() {
       <h1>${home?"World 产品地图":page.stageTitle}</h1>
       <p>${page.intro}</p>
       ${home?`<div class="quick">
-        <button class="primary" data-action="demo">${iconHtml("play",15)} 演示群聊签到</button>
+        <button class="primary" data-action="demo">${iconHtml("play",15)} 演示自定义指令</button>
         <button data-action="compare">查看平台能力 ${iconHtml("chevronRight",15)}</button>
       </div>`:""}
     </div>
@@ -75,7 +75,7 @@ function report() {
       <h3>${iconHtml(p.icon,19)}${p.title}</h3><p>${p.text}</p>
       <div><button data-case="${i}">在图中查看 ${iconHtml("chevronRight",14)}</button>
       <a href="${upstream}/${p.source}" target="_blank" rel="noopener noreferrer">
-      ${p.source.startsWith("test/") ? "回归测试" : p.source.startsWith("skills/") ? "使用指南" : "查看源码"} ${iconHtml("externalLink",14)}</a></div>
+      ${p.source.startsWith("test/") ? "回归测试" : p.source.startsWith("skills/") ? "使用指南" : p.source.startsWith("docs/") ? "查看规范" : "查看源码"} ${iconHtml("externalLink",14)}</a></div>
     </article>`).join("")}</div>
   </section>`;
 }
@@ -85,7 +85,7 @@ function comparison() {
   const {title,headers,rows} = page.comparison;
   return `<section class="report" id="compare" tabindex="-1">
     <h2>${iconHtml("layers",20)}${title}</h2>
-    ${page.id!=="onboarding"?`<p>按插件实现列出。实际可用范围取决于账号权限和平台限制，本机历史需要提前开启留存。 <a target="_blank" rel="noopener noreferrer" href="${upstream.replace("/blob/","/tree/")}/src/capabilities/manifests">平台能力声明 ${iconHtml("externalLink",13)}</a></p>`:""}
+    ${page.id!=="onboarding"?`<p>实际可用范围取决于账号权限和平台限制，本机历史需要提前开启留存。 <a target="_blank" rel="noopener noreferrer" href="${upstream.replace("/blob/","/tree/")}/src/capabilities/manifests">平台能力声明 ${iconHtml("externalLink",13)}</a></p>`:""}
     <div class="matrix"><table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(row=>`<tr><th scope="row">${row[0]}</th>${row.slice(1).map((cell,i)=>
       `<td data-label="${headers[i+1]}">${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
@@ -255,7 +255,7 @@ root.addEventListener("click", e=>{
   }
   switch (data.action) {
     case "compare": $("#compare").focus({preventScroll:true}); $("#compare").scrollIntoView(); break;
-    case "demo": choose(sim.steps ? sim.id : "sim-checkin"); togglePlay(); showMap(); break;
+    case "demo": choose("sim-command"); togglePlay(); showMap(); break;
     case "reset": choose("all"); break;
     case "play": togglePlay(); break;
     case "prev": stop(); goStep(step===null?sim.steps.length-1:step-1); break;
@@ -267,6 +267,7 @@ root.addEventListener("click", e=>{
 function route() {
   disposeLab?.();
   disposeLab = null;
+  if (location.hash==="#overview/sim-checkin") history.replaceState(null,"","#overview/sim-command");
   const [id,path,format] = location.hash.replace(/^#\/?/,"").split("/");
   const next = PAGES.find(p=>p.id===id) || PAGES[0];
   const inArchitecture = page===next && next.id==="lifecycle";

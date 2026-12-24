@@ -85,8 +85,8 @@ export const stages = [
   },
   {
     title: "指令与事件分流", tag: "L4", icon: "zap",
-    summary: "先检查等待中的交互，再匹配命令。内置保留指令交由控制逻辑处理，扩展命令按权限调用 onCommand。",
-    example: "发送 /签到 时，point-checkin 可以直接返回积分，不进入主会话队列。",
+    summary: "先检查等待中的交互，再匹配命令。系统保留指令交由控制逻辑处理，扩展命令按权限调用 onCommand。",
+    example: "群成员发送自定义指令时，已启用的扩展可以直接回复，跳过主会话队列。",
     boundary: "扩展命令已返回处理结果时，不再执行通用 onEvent。未被处理的普通事件继续进入后续规则。",
     files: ["engine/extension-manager.ts#L617-L635","engine/command-registry.ts"],
     next: ["onCommand","查看指令钩子"],
@@ -117,7 +117,7 @@ export const stages = [
   {
     title: "出站过滤", tag: "L4", icon: "lock",
     summary: "整理准备公开的回复，识别 NO_REPLY，并通过 onBeforeSend 和出站过滤脚本。",
-    example: "合规扩展可改写敏感片段，或通过 drop 阻止本次发送。",
+    example: "自定义规则可改写敏感片段，或通过 drop 阻止本次发送。",
     boundary: "扩展出站钩子出错会阻止发送。独立过滤脚本默认也会拦截，但可配置 onError。",
     files: ["engine/turn-output.ts#L252-L306","engine/extension-storage.ts#L740"],
     next: ["onBeforeSend","查看出站钩子"],
@@ -136,7 +136,7 @@ export const hooks = [
   {
     title: "onCommand", tag: "匹配指令", icon: "terminal",
     summary: "CommandRegistry 识别主命令和别名，通过作用域与权限检查后调用扩展。保留指令由系统处理。",
-    example: "用户发送 /签到，扩展通过 ctx.kv 读写本群积分，用 ctx.reply 直接回复。",
+    example: "自定义指令可以通过 ctx.kv 读取本群保存的值，再用 ctx.reply 回复发起人。",
     boundary: "命中并返回结果后即可结束。自然语言代跑也复用命令入口，并继承触发者的权限。",
     files: ["engine/extension-manager.ts#L617-L635","engine/extension-runner.ts"],
   },
@@ -157,7 +157,7 @@ export const hooks = [
   {
     title: "onBeforeSend", tag: "发送前", icon: "shield",
     summary: "检查即将对外发送的回复，按扩展决策修改格式、过滤草稿或停止投递。",
-    example: "脱敏扩展用 modify 改写文本。若判定内容不宜外发，可直接返回 drop。",
+    example: "你可以用 modify 改写敏感片段。若判定内容不宜外发，可直接返回 drop。",
     boundary: "这个阶段出错时阻止外发，避免未处理的原文绕过过滤。",
     files: ["engine/extension-manager.ts#L641-L650","engine/extension-storage.ts#L740"],
   },
