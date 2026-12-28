@@ -107,9 +107,9 @@ h1 { font-size:32px; line-height:1.2; font-weight:720; letter-spacing:-.025em }
 .overview h1 { font-size:40px }
 .intro p { text-wrap:pretty; font-size:15px; line-height:1.75; color:var(--muted); margin-top:8px; max-width:72ch }
 .overview p { max-width:540px; text-wrap:balance }
-.quick { gap:22px; margin-top:18px }
-.quick button { font-size:14px; font-weight:600; min-height:40px; color:var(--text) }
-.quick button:hover { color:var(--accent) }
+.quick { gap:16px 20px; margin-top:18px; flex-wrap:wrap }
+.quick button,.quick .quick-link { font-size:14px; font-weight:600; min-height:40px; color:var(--text) }
+.quick button:hover,.quick .quick-link:hover { color:var(--accent) }
 .quick .primary,#lab button.primary {
   background:var(--blue); color:white; border-radius:9px; border:0; padding:0 17px; box-shadow:0 4px 10px #2561ed2b;
 }
@@ -182,6 +182,8 @@ thead { background:color-mix(in srgb,var(--accent) 5%,var(--surface)) }
 tbody tr:last-child>* { border:0 }
 tbody tr:hover { background:var(--bg) }
 td { color:var(--text) }
+td code { font:600 12.5px/1.5 Consolas,"SFMono-Regular",monospace; color:var(--ink); background:var(--wash); padding:2px 6px; border-radius:5px }
+#contracts-overview tbody th, #contracts-overview td:last-child { white-space:nowrap }
 .cases { margin-top:16px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
 .case { padding:22px; display:flex; flex-direction:column; gap:12px }
 .case h3 { font-size:17px; gap:10px }

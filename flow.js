@@ -91,6 +91,7 @@ export function traceFlow(canvas,sim,linked,selected,hover) {
 }
 
 const links = [
+  ["contracts/host-ports","底层接口",'<path d="M21 8 10 18 21 28 M37 8 48 18 37 28 M32 6 26 30"/>'],
   ["l4","九层依赖",'<path d="M7 11 29 2 51 11 29 20Z M7 18 29 27 51 18 M7 25 29 34 51 25"/>'],
   ["queue","并发调度",'<path d="M4 7H54M4 18H54M4 29H54" opacity=".25"/><path d="M5 7H22M28 7H38M14 18H36M42 18H53M5 29H17M23 29H47" stroke-width="5"/>'],
   ["access","权限隔离",'<path d="M29 2 43 7V16Q43 26 29 34Q15 26 15 16V7Z M23 17 27 21 35 13"/><path d="M3 12H10M3 23H10M48 12H55M48 23H55" opacity=".5"/>'],
@@ -99,7 +100,7 @@ const links = [
 
 export function architectureLinks() {
   return `<nav class="atlas-links" aria-label="架构专题">${links.map(([path,label,art],i)=>
-    `<a href="#lifecycle/${path}" class="tone-${[0,1,2,0][i]}">
+    `<a href="#lifecycle/${path}" class="tone-${[0,1,2,0,1][i]}">
       <svg class="miniature" viewBox="0 0 58 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${art}</svg>
       ${label}${iconHtml("chevronRight",15)}</a>`).join("")}</nav>`;
 }

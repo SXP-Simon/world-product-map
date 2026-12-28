@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import assert from "node:assert/strict";
 import { layers, stages, hooks } from "./pages/architecture.js";
+import { contracts } from "./pages/contracts.js";
 import { demos } from "./labs.js";
 import { architecture } from "./architecture.js";
 
@@ -40,9 +41,9 @@ for (const [i, layer] of layers.entries()) {
   }
 }
 
-const links = new Set([...layers,...stages,...hooks].flatMap(entry=>entry.files.map(f=>"src/"+f)));
-for (const path of ["l4","step-1","onCommand"]) {
-  const {content} = architecture(path,"repo");
+const links = new Set([...layers,...stages,...hooks,...contracts].flatMap(entry=>entry.files.map(f=>"src/"+f)));
+for (const [path, sub] of [["l4",false],["contracts","host-ports"],["step-1",false],["onCommand",false]]) {
+  const {content} = architecture(path,"repo",false,sub);
   for (const match of content.matchAll(/href="repo\/([^"]+)"/g)) links.add(match[1]);
 }
 for (const [create,,view] of Object.values(demos)) {

@@ -80,15 +80,15 @@ export const scopePage = {
     },
     "sc-b-acc": {
       icon: "sliders",
-      title: "账号默认绑定",
-      plain: "多个空间共用一个默认会话。符合接收规则且没有单独绑定的消息交给该会话。",
-      points: [{ title: "精确优先", body: "例如，为 PR #42 启用精确绑定后，账号总机不再接收该 PR 的评论。" }],
+      title: "账号默认绑定（per_account）",
+      plain: "WorldBindingRecord 指向账号根路径 <platform>/<botId>，未单独绑定的群/私聊共享同一 Router Session，靠每轮 WorldOrigin 原路回发。",
+      points: [{ title: "精确优先", body: "为 PR #42 启用精确 Binding（isPassThrough: true）后，账号总机不再接收该 PR 的评论。" }],
     },
     "sc-b-exact": {
       icon: "zap",
-      title: "精确 Binding（精确优先覆盖）",
-      plain: "为指定群、话题或 PR 选择单独的会话。启用后，这条绑定优先于账号默认规则。",
-      points: [{ title: "移交会话", body: "/relay 将原会话转移到目标空间，可沿用已有上下文。" }],
+      title: "精确 Binding（WorldBindingRecord）",
+      plain: "按精确 scopeKey 绑定独立 sessionId，可分别配置 on（off/mention/all）、back（off/reply/send）、retainHistory、inboundFilter/outboundFilter 与 offlineCatchUp。",
+      points: [{ title: "移交与轮转", body: "/relay 调用 world_relay_session 原子移交同一 sessionId；/new（别名 /reset）原地安全轮转新会话。" }],
     },
     "sc-s-router": {
       icon: "cpu",

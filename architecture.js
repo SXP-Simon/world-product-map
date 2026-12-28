@@ -1,18 +1,23 @@
 import { topics } from "./scenarios.js";
 import { iconHtml } from "./icons.js";
 import { layers, stages, hooks } from "./pages/architecture.js";
+import { contracts } from "./pages/contracts.js";
 
 const modeling = "docs/world-product-modeling.md";
 const runtime = "docs/world-extension-runtime.md";
 const views = [
   { label: "九层依赖", icon: "layers", path: "l4", title: "源码依赖",
     doc: "规范", source: modeling+"#L153-L174" },
+  { label: "底层接口", icon: "code", path: "contracts/host-ports", title: "底层接口契约",
+    doc: "规范", source: modeling+"#L153-L198" },
   { label: "消息链路", icon: "gitBranch", path: "step-1", title: "被动收发的八个步骤",
     doc: "规范", source: modeling+"#L45-L76" },
   { label: "扩展钩子", icon: "zap", path: "onCommand", title: "六个扩展入口",
     doc: "规范", source: runtime+"#L29-L67" },
   { label: "加载卸载", icon: "power", path: "host" },
 ];
+
+const esc = s => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 function external(url, text) {
   return `<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ${iconHtml("externalLink",13)}</a>`;
@@ -93,21 +98,48 @@ function flowMap(items, index) {
   }).join("")}</div>`;
 }
 
+function contractList(index) {
+  return `<div class="contract-nav">${contracts.map((c,i)=>`<a class="contract-card" href="#lifecycle/contracts/${c.id}" aria-current="${index===i}">
+    <span class="contract-badge">${iconHtml(c.icon,17)}${c.layer}</span>
+    <div><strong>${c.title}</strong><small>${esc(c.subtitle)}</small></div>
+    ${iconHtml("chevronRight",15)}
+  </a>`).join("")}</div>`;
+}
+
+function contractDetail(item, base) {
+  return `<article class="arch-detail contract-detail tone-0" aria-live="polite">
+    <div class="detail-title"><span>${iconHtml(item.icon,22)}</span><div><h3>${item.layer} · ${item.title}</h3>
+      <code>${esc(item.subtitle)}</code></div></div>
+    <p>${esc(item.summary)}</p>
+    <pre class="contract-code"><code>${esc(item.signature)}</code></pre>
+    <div class="contract-members">${item.members.map(m=>`<div class="contract-row">
+      <div class="contract-sig"><code>${esc(m.sig)}</code><span>${esc(m.io)}</span></div>
+      <p>${esc(m.note)}</p>
+    </div>`).join("")}</div>
+    <p class="boundary">${esc(item.boundary)}</p>
+    <div class="arch-files">${item.files.map(file=>external(base+"/src/"+file,file.split("#")[0].split("/").pop())).join("")}</div>
+    ${item.next?jump(...item.next):""}
+  </article>`;
+}
+
 function detail(item, index, base, matrix) {
   const layer = !!item.dir;
   const heading = layer ? "L"+index+" · "+item.title : item.title;
   const refs = ids => ids.length ? ids.map(n=>`<a href="${layerLink(n,matrix)}" title="${layers[n].title}">L${n}</a>`).join("") : "无";
+  const ifaceList = item.contracts?.length ? `<ul class="iface-list" aria-label="核心底层接口">${item.contracts.map(c=>
+    `<li><code>${esc(c.sig)}</code><span>${esc(c.note)}</span></li>`).join("")}</ul>` : "";
   return `<article class="arch-detail tone-0" aria-live="polite">
     <div class="detail-title"><span>${iconHtml(item.icon,22)}</span><div><h3>${heading}</h3>
       <code>${layer?"src/"+item.dir+"/":item.tag}</code></div></div>
-    <p>${item.summary}</p>
+    <p>${esc(item.summary)}</p>
     ${layer?`<dl>
       ${item.allowed.length!==item.imports.length?`<div><dt>规范允许</dt><dd>${refs(item.allowed)}</dd></div>`:""}
       <div><dt>源码引用</dt><dd>${refs(item.imports)}</dd></div>
       <div><dt>引用此层</dt><dd>${refs(layers.flatMap((layer,i)=>layer.imports.includes(index)?[i]:[]))}</dd></div>
     </dl>`:""}
-    <p class="arch-example">${item.example}</p>
-    <p class="boundary">${item.boundary}</p>
+    ${ifaceList}
+    <p class="arch-example">${esc(item.example)}</p>
+    <p class="boundary">${esc(item.boundary)}</p>
     <div class="arch-files">${item.files.map(file=>external(base+"/src/"+file,file.split("#")[0].split("/").pop())).join("")}</div>
     ${item.next?jump(...item.next):""}
   </article>`;
@@ -118,6 +150,10 @@ function readingNotes(view, base) {
     [
       ["引用和请求的区别","L7 和 L8 都通过 HTTP 请求 L6。源码中两者仅引用 L0 的共享类型，因此矩阵中没有指向 L6 的直接引用。","src/web/api.ts","Web 请求入口"],
       ["两种分层的区别","九层描述源码依赖。文档另用 Layer 0 和 Layer 1 表示控制面与扩展的权限边界，两者不对应 shared 和 storage 目录。",modeling+"#L84-L92","信任与隔离"],
+    ],
+    [
+      ["如何接入一个全新平台或宿主？","接入新平台只需在 L2 实现 WorldPlatformTransport 并于 L3 声明 PlatformManifest；换用新宿主只需在 L6 满足 L0 的 WorldHost* 窄端口，L4 调度与扩展层零改动。","src/transports/types.ts#L221-L270","传输契约源码"],
+      ["为什么 CLI、Web 与 Agent 能力一致？","L7 CLI 与 L8 Web 共用 L6 的 /api/world/* 路由，L5 的 19 个 Agent 工具直接调用同一 L4 控制器，所有安全校验、审批与审计集中在单一内核。",modeling+"#L100-L115","三端对齐规范"],
     ],
     [
       ["为什么有的消息不进队列？","指令可以直接回复，过滤器可以拦截或合并。八个步骤描述普通被动回复的完整路径，主动读取和推送有各自入口。",modeling+"#L132-L142","四象限规则"],
@@ -131,18 +167,32 @@ function readingNotes(view, base) {
   return `<div class="arch-notes">${notes[view].map(([title,text,path,label])=>`<details class="case"><summary>${title}${iconHtml("chevronRight",16)}</summary><p>${text}</p>${external(base+"/"+path,label)}</details>`).join("")}</div>`;
 }
 
-export function architecture(path, base, simulation = false, matrix = false) {
+export function architecture(path, base, simulation = false, sub = false) {
   const layer = layers.findIndex((_,n)=>path==="l"+n);
+  const isContracts = path==="contracts";
   const stage = stages.findIndex((_,n)=>path==="step-"+(n+1));
   const hook = hooks.findIndex(h=>path===h.title);
-  const view = path==="host" || simulation ? 3 : hook>=0 ? 2 : stage>=0 ? 1 : 0;
+  const view = path==="host" || simulation ? 4 : hook>=0 ? 3 : stage>=0 ? 2 : isContracts ? 1 : 0;
   const lab = topics.find(t=>t.path===path);
   const tabs = `<nav class="arch-nav" aria-label="架构视角">${[...views,...topics].map((v,i)=>
-    `<a href="#lifecycle/${v.path}" aria-current="${lab?lab===v:i===view}">${i>=4?iconHtml(v.icon,16):""}${v.label}</a>`).join("")}</nav>`;
+    `<a href="#lifecycle/${v.path}" aria-current="${lab?lab===v:i===view}">${i>=5?iconHtml(v.icon,16):""}${v.label}</a>`).join("")}</nav>`;
   if (lab) return { tabs, lab:lab.path, content:`<section id="lab" aria-label="${lab.label}模拟"></section>` };
-  if (view===3) return { tabs, content:"" };
-  const items = [layers,stages,hooks][view];
-  const index = [layer<0?4:layer,stage,hook][view];
+  if (view===4) return { tabs, content:"" };
+  if (view===1) {
+    const cIndex = Math.max(0, contracts.findIndex(c=>c.id===sub));
+    const meta = views[1];
+    const content = `<section class="arch-board contract-board">
+      <div class="arch-map">
+        <header><h2>${meta.title}</h2>${external(base+"/"+meta.source,meta.doc)}</header>
+        <div class="drawing contract-drawing">${contractList(cIndex)}</div>
+      </div>
+      ${contractDetail(contracts[cIndex], base)}
+    </section>${readingNotes(1, base)}`;
+    return { tabs, content };
+  }
+  const matrix = sub==="matrix" || sub===true;
+  const items = {0:layers, 2:stages, 3:hooks}[view];
+  const index = {0:layer<0?4:layer, 2:stage, 3:hook}[view];
   const meta = views[view];
   const switcher = view===0 ? `<div class="view-switch">
     <a href="${layerLink(index)}" aria-current="${!matrix}">${iconHtml("gitBranch",15)}关系图</a>

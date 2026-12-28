@@ -160,8 +160,8 @@ export const onboardingPage = {
       ["机器人接入", "聊天流内嵌 5 分钟安全录入卡 / 二维码", "通过引导回到本机录入凭据", "penguin world auth status"],
       ["首次认主", "核对候选人并确认", "发送私聊，等待本机确认", "penguin world auth owners"],
       ["审批与提问卡", "顶栏统一「待处理中心」抽屉", "飞书 / DC / TG 原生按钮 · QQ / GitHub 编号文本", "penguin world approvals ls"],
-      ["日常控群与调度", "简洁视图单列下钻 + 预填底部输入框", "自然语言调工具 + /stop /status /relay /help", "penguin world status"],
-      ["扩展与版本演进", "编写与导入 · 多步试跑 · 版本对比", "调用已启用的指令，或请 AI 协助编写扩展", "penguin world ext ls"],
+      ["日常控群与调度", "简洁视图单列下钻 + 预填底部输入框", "自然语言调工具 + /stop /new /reset /status /relay /help", "penguin world status"],
+      ["扩展与版本演进", "编写与导入 · 多步试跑 · 版本对比", "调用已启用的指令，或经 world_extension(action='run') 代跑", "penguin world ext ls / run"],
     ],
   },
 };

@@ -1,7 +1,7 @@
 #architecture { scroll-margin-top:76px }
 .arch-nav { display:flex; align-items:center; gap:clamp(15px,2.4vw,36px); margin:14px 0 18px; border-bottom:1px solid var(--border) }
-.arch-nav a { position:relative; min-height:45px; color:var(--muted); font-size:14px; justify-content:center; gap:6px }
-.arch-nav a:nth-child(5) { margin-left:auto }
+.arch-nav a { position:relative; min-height:45px; color:var(--muted); font-size:14px; justify-content:center; gap:6px; white-space:nowrap }
+.arch-nav a:nth-child(6) { margin-left:auto }
 .arch-nav a:hover,.arch-nav [aria-current=true] { color:var(--ink) }
 .arch-nav [aria-current=true] { font-weight:600; color:var(--accent) }
 .arch-nav [aria-current=true]::after { content:""; position:absolute; height:2px; bottom:-1px; inset-inline:0; background:var(--action); border-radius:2px }
@@ -83,6 +83,28 @@
 .arch-detail dl>div:last-child { --relation:var(--sky) }
 .arch-detail dd a:hover { border-color:var(--line); background:var(--tint) }
 .arch-detail p+p { margin-top:15px }
+.iface-list { list-style:none; margin:16px 0; padding:12px 14px; display:grid; gap:10px; background:var(--wash); border:1px solid var(--border); border-radius:10px }
+.iface-list li { display:grid; gap:2px }
+.iface-list code { font:600 12.5px/1.5 Consolas,"SFMono-Regular",monospace; color:var(--ink) }
+.iface-list span { font-size:12.5px; line-height:1.55; color:var(--muted) }
+.contract-board { grid-template-columns:minmax(290px,.88fr) minmax(0,1.65fr) }
+.contract-drawing { background:var(--surface); padding:18px; justify-content:flex-start }
+.contract-nav { display:grid; gap:10px }
+.contract-card { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; padding:14px 15px; border-radius:11px; border:1px solid var(--border); background:var(--surface); color:var(--text); transition:border-color .15s,background .15s }
+.contract-card:hover { background:var(--wash); border-color:var(--line) }
+.contract-card[aria-current=true] { background:var(--tint); border-color:var(--connector); color:var(--ink) }
+.contract-badge { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:8px; background:var(--wash); color:var(--accent); font:600 12.5px Consolas,monospace }
+.contract-card[aria-current=true] .contract-badge { background:var(--action); color:var(--on-action) }
+.contract-card strong { display:block; font-size:15px; font-weight:620; color:var(--ink) }
+.contract-card small { display:block; margin-top:2px; font:12px/1.45 Consolas,monospace; color:var(--muted) }
+.contract-card>svg:last-child { color:var(--muted) }
+.contract-code { margin:16px 0; padding:14px 16px; border-radius:10px; background:var(--wash); border:1px solid var(--border); overflow-x:auto; font:12.5px/1.6 Consolas,"SFMono-Regular",monospace; color:var(--ink) }
+.contract-members { display:grid; gap:10px; margin:16px 0 }
+.contract-row { padding:11px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface) }
+.contract-sig { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin-bottom:4px }
+.contract-sig code { font:600 13px/1.45 Consolas,"SFMono-Regular",monospace; color:var(--accent) }
+.contract-sig span { font:12px/1.45 Consolas,"SFMono-Regular",monospace; color:var(--muted) }
+.contract-row p { font-size:13.5px; line-height:1.65; color:var(--text) }
 .arch-files { display:flex; gap:6px 18px; flex-wrap:wrap; padding-top:16px; border-top:1px solid var(--border); margin-top:18px }
 .arch-files a { font:13px/1.6 Consolas,monospace; color:var(--accent) }
 .arch-notes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px; margin-top:24px }
@@ -117,18 +139,18 @@
 }
 @media(max-width:860px) {
   #architecture { scroll-margin-top:62px }
-  .arch-board { grid-template-columns:minmax(0,1fr) }
+  .arch-board,.contract-board { grid-template-columns:minmax(0,1fr) }
   .arch-detail { border-left:none; border-top:1px solid var(--border) }
   .arch-detail dd a { min-width:38px; line-height:34px }
   .arch-files a,.arch-jump { min-height:34px }
   .layer-graph { height:clamp(244px,60vw,356px) }
-  .arch-nav { gap:0; justify-content:space-between; margin:6px 0 14px }
-  .arch-nav a:nth-child(5) { margin-left:0 }
+  .arch-nav { gap:4px 14px; flex-wrap:wrap; justify-content:flex-start; margin:6px 0 14px }
+  .arch-nav a:nth-child(6) { margin-left:0 }
 }
 @media(max-width:660px) {
-  .arch-nav { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:0; border:0; margin:4px 0 9px }
-  .arch-nav a { min-height:42px; font-size:14px; grid-column:span 3; gap:5px }
-  .arch-nav a:nth-child(n+5) { grid-column:span 4 }
+  .arch-nav { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px; border:0; margin:4px 0 9px }
+  .arch-nav a { min-height:42px; font-size:13px; grid-column:span 4; gap:5px }
+  .arch-nav a:nth-child(n+7) { grid-column:span 6 }
   .arch-nav [aria-current=true]::after { display:none }
   .arch-nav [aria-current=true] { background:var(--tint); border-radius:9px }
   .arch-map header { height:56px; padding-inline:14px; gap:8px }

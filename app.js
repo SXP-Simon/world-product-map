@@ -11,7 +11,7 @@ const root = $("#pageRoot");
 const nav = $("#navTabs");
 const menu = $("#menuToggle");
 const themeKey = "world-product-map-theme";
-const upstream = "https://github.com/Prism-Shadow/penguin-harness-im-connector/blob/dbbc0ca97ea77dd362c5e76fe1001aa92050f5ebb0a7efcf2c987348971c02ab";
+const upstream = "https://github.com/Prism-Shadow/penguin-harness-im-connector/blob/408e0f70865cc35db2f3644162401eafc3542eb82ec160091334e014d9b4e783";
 let page, sim, linked, step, selected, timer, disposeLab;
 let flow, disconnectFlow;
 
@@ -52,6 +52,7 @@ function hero() {
       ${page.intro ? `<p>${page.intro}</p>` : ""}
       ${home?`<div class="quick">
         <button class="primary" data-action="demo">${iconHtml("play",15)} 演示自定义指令</button>
+        <a class="quick-link" href="#lifecycle/contracts/host-ports">${iconHtml("code",15)} 底层接口契约</a>
         <button data-action="compare">查看平台能力 ${iconHtml("chevronRight",15)}</button>
       </div>`:""}
     </div>
@@ -78,6 +79,22 @@ function report() {
       <a href="${upstream}/${p.source}" target="_blank" rel="noopener noreferrer">
       ${p.source.startsWith("test/") ? "回归测试" : p.source.startsWith("skills/") ? "使用指南" : p.source.startsWith("docs/") ? "查看规范" : "查看源码"} ${iconHtml("externalLink",14)}</a></div>
     </article>`).join("")}</div>
+  </section>`;
+}
+
+function contractsPreview() {
+  if (!page.contractsSummary) return "";
+  const { title, intro, headers, rows } = page.contractsSummary;
+  return `<section class="report" id="contracts-overview">
+    <h2>${iconHtml("code",20)}${title}</h2>
+    <p>${intro}</p>
+    <div class="matrix"><table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(row=>`<tr>
+      <th scope="row"><a href="#lifecycle/contracts/${row.id}">${row.name}</a></th>
+      <td data-label="${headers[1]}"><code>${row.iface}</code></td>
+      <td data-label="${headers[2]}">${row.detail}</td>
+      <td data-label="${headers[3]}"><a href="#lifecycle/contracts/${row.id}">查看契约 ${iconHtml("chevronRight",13)}</a></td>
+    </tr>`).join("")}</tbody></table></div>
   </section>`;
 }
 
@@ -114,7 +131,7 @@ function renderPage() {
       <div id="spotlight" hidden></div>
     </section>
     ${page.flow?architectureLinks():""}
-    ${comparison()}${report()}</div>`;
+    ${contractsPreview()}${comparison()}${report()}</div>`;
   flow = $(".flow, .arch-svg");
   disconnectFlow = page.flow ? connectFlow(flow) : null;
   for (const button of flow.querySelectorAll("[data-node]")) {
@@ -297,7 +314,7 @@ function route() {
   linked = null;
   sim = page.simulations.find(s=>s.id===path) || page.simulations[0];
   if (page.id==="lifecycle") {
-    const {tabs,content,lab} = architecture(path, upstream, Boolean(sim.steps), format==="matrix");
+    const {tabs,content,lab} = architecture(path, upstream, Boolean(sim.steps), format);
     $("#architecture").innerHTML = tabs+content;
     $("#walkthrough").hidden = Boolean(content);
     if (lab) disposeLab = mountLab($("#lab"),lab,upstream);

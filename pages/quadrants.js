@@ -64,15 +64,15 @@ export const quadrantsPage = {
   nodeDetails: {
     "qd-1": {
       icon: "download",
-      title: "主动接收（Active Pull）",
-      plain: "用 world_read_history 按空间读取历史。结合 world_cursor 记录读取进度，下次只处理新增消息。",
-      points: [{ title: "远端优先", body: "飞书、Discord 和 GitHub 支持远端历史，QQ、Telegram 和微信依赖本机留存。" }],
+      title: "主动接收（Active Pull · world_read_history）",
+      plain: "调用 world_read_history(scopeKey, { limit, sinceSeq, beforeSeq }) 按空间读取紧凑历史，结合 world_cursor(action='get'|'set') 推进消费游标，不依赖 Binding。",
+      points: [{ title: "远端优先", body: "飞书、Discord、GitHub 调用 L2 fetchHistory 返回 source: 'remote'；QQ、Telegram、微信仅读已授权本机缓冲，未开启返回 retained: false。" }],
     },
     "qd-2": {
       icon: "send",
-      title: "主动发送与动作（Active Push）",
-      plain: "用 world_send_message 向指定地址发送消息，用 world_call_action 执行平台支持的动作。合并 PR 需另走审批。",
-      points: [{ title: "统一安检", body: "仍需经过账号指纹复核与人员信任核验。" }],
+      title: "主动发送与动作（Active Push · world_send_message / world_call_action）",
+      plain: "调用 world_send_message(scopeKey, text, attachments?) 或 world_call_action(scopeKey, action, args) 直达 L2 适配器，不经过被动 outbound 过滤脚本；成功返回精简 { ok, receiptId, deliveredAt }。",
+      points: [{ title: "统一安检", body: "仍经 sendChecked 账号指纹核验与 HostToolGuard 信任检查；合并 PR 需走 world_request_action(kind='github_pr_merge')。" }],
     },
     "qd-3": {
       icon: "message",

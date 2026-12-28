@@ -55,6 +55,7 @@ for (const page of PAGES) {
 }
 
 import { layers, stages, hooks } from "./pages/architecture.js";
+import { contracts } from "./pages/contracts.js";
 import { architecture } from "./architecture.js";
 
 test("Overview routes move forward and each scenario uses connected stages", ()=>{
@@ -90,4 +91,20 @@ test("Every runtime step and hook has a deep link and implementation references"
   }
   assert.equal(architecture("host","base").content,"");
   assert.equal(architecture("lc-mount","base",true).content,"");
+});
+
+test("Low-level interface contracts render every contract group with source links", () => {
+  assert.equal(contracts.length, 5);
+  const ids = new Set(contracts.map(c => c.id));
+  assert.equal(ids.size, contracts.length);
+  for (const c of contracts) {
+    const { content } = architecture("contracts", "base", false, c.id);
+    assert.ok(content.includes(`<h3>${c.layer} · ${c.title}</h3>`), c.id);
+    assert.ok(content.includes("contract-code"), c.id);
+    assert.ok(c.members.length >= 4, c.id);
+    for (const file of c.files) assert.ok(content.includes("base/src/"+file), file);
+  }
+  const overview = PAGES[0];
+  assert.equal(overview.contractsSummary.rows.length, contracts.length);
+  for (const row of overview.contractsSummary.rows) assert.ok(ids.has(row.id), row.id);
 });
