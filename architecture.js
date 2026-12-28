@@ -110,12 +110,21 @@ function contractDetail(item, base) {
   return `<article class="arch-detail contract-detail tone-0" aria-live="polite">
     <div class="detail-title"><span>${iconHtml(item.icon,22)}</span><div><h3>${item.layer} · ${item.title}</h3>
       <code>${esc(item.subtitle)}</code></div></div>
-    <p>${esc(item.summary)}</p>
-    <pre class="contract-code"><code>${esc(item.signature)}</code></pre>
+    <div class="contract-lead">
+      <p><strong>大白话理解</strong>${esc(item.analogy)}</p>
+      <p><strong>日常何时触发</strong>${esc(item.moment)}</p>
+    </div>
+    <div class="code-switch" role="tablist" aria-label="接口视角切换">
+      <button type="button" role="tab" data-code-tab="sig" aria-selected="true">TS 接口签名</button>
+      <button type="button" role="tab" data-code-tab="payload" aria-selected="false">真实调用报文</button>
+    </div>
+    <pre class="contract-code" data-code-panel="sig"><code>${esc(item.signature)}</code></pre>
+    <pre class="contract-code" data-code-panel="payload" hidden><code>${esc(item.payload)}</code></pre>
     <div class="contract-members">${item.members.map(m=>`<div class="contract-row">
       <div class="contract-sig"><code>${esc(m.sig)}</code><span>${esc(m.io)}</span></div>
       <p>${esc(m.note)}</p>
     </div>`).join("")}</div>
+    <p class="contract-why"><strong>为什么这样设计：</strong>${esc(item.why)}</p>
     <p class="boundary">${esc(item.boundary)}</p>
     <div class="arch-files">${item.files.map(file=>external(base+"/src/"+file,file.split("#")[0].split("/").pop())).join("")}</div>
     ${item.next?jump(...item.next):""}

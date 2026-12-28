@@ -3,7 +3,7 @@ export const scopePage = {
   tabLabel: "空间路由",
   tabIcon: "gitBranch",
   stageTitle: "空间与会话",
-  intro: "Scope 标记消息来自哪里，Binding 决定由哪个会话处理。选一个空间，看精确绑定如何覆盖账号的默认规则。",
+  intro: "把 Scope 当作「门牌号」（哪个平台/群/话题/PR），Binding 当作「这块门牌归哪个 AI 会话管」，Origin 则是「本轮回复寄回哪层楼」。精确绑定始终优先于账号总机。",
   viewBox: "0 0 1180 440",
   simulations: [
     { id: "all", label: "全部模块", icon: "gitBranch" },

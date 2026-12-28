@@ -5,7 +5,7 @@ export const quadrantsPage = {
   tabLabel: "收发四象限",
   tabIcon: "arrows",
   stageTitle: "主动与被动收发",
-  intro: "主动拉取或推送可直接指定目标。被动收发依靠绑定规则，决定何时唤醒 AI、回复到哪里。",
+  intro: "查旧消息、定时播报属于「主动收发（不用绑会话）」；群里 @机器人自动答复属于「被动收发（跟着绑定走）」。把两件事拆开，查产品群历史才不会顺手打开自动插嘴。",
   viewBox: "0 0 1180 490",
   simulations: [
     { id: "all", label: "全部模块", icon: "arrows" },

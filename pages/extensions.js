@@ -3,7 +3,7 @@ export const extensionsPage = {
   tabLabel: "扩展与指令",
   tabIcon: "zap",
   stageTitle: "扩展如何响应消息",
-  intro: "你可以自定义指令、按钮和定时任务，决定扩展何时响应、在哪些群生效，以及是否调用模型。",
+  intro: "不用事事都花几十秒烧主群大模型：签到、防刷屏、固定统计交给 0-Token 扩展秒回；真要总结分析时再由扩展开个隔离小会话算完带回，既快又省 Token 还不把主群聊脏。",
   viewBox: "0 0 1180 460",
   simulations: [
     { id: "all", label: "全部模块", icon: "zap" },

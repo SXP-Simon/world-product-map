@@ -56,6 +56,7 @@ for (const page of PAGES) {
 
 import { layers, stages, hooks } from "./pages/architecture.js";
 import { contracts } from "./pages/contracts.js";
+import { stories } from "./pages/stories.js";
 import { architecture } from "./architecture.js";
 
 test("Overview routes move forward and each scenario uses connected stages", ()=>{
@@ -101,10 +102,16 @@ test("Low-level interface contracts render every contract group with source link
     const { content } = architecture("contracts", "base", false, c.id);
     assert.ok(content.includes(`<h3>${c.layer} · ${c.title}</h3>`), c.id);
     assert.ok(content.includes("contract-code"), c.id);
+    assert.ok(c.analogy && c.moment && c.payload && c.why, c.id);
     assert.ok(c.members.length >= 4, c.id);
     for (const file of c.files) assert.ok(content.includes("base/src/"+file), file);
   }
   const overview = PAGES[0];
   assert.equal(overview.contractsSummary.rows.length, contracts.length);
   for (const row of overview.contractsSummary.rows) assert.ok(ids.has(row.id), row.id);
+  assert.equal(stories.length, 4);
+  for (const s of stories) {
+    assert.ok(ids.has(s.contractId), s.id);
+    assert.ok(s.chat.length >= 3 && s.trace.length >= 2 && s.source, s.id);
+  }
 });

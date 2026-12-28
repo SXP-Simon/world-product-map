@@ -162,8 +162,9 @@ h2 svg { color: var(--accent) }
 .trace-head button span { font:600 13px Consolas,monospace; color:var(--accent) }
 .trace-head button:disabled { opacity:.45; cursor:default }
 .controls, .trace-head>button { flex-shrink:0 }
-.result { display:flex; align-items:baseline; margin-top:10px; gap:10px; color:var(--text); font-size:14px }
+.result { display:flex; align-items:baseline; flex-wrap:wrap; margin-top:10px; gap:6px 10px; color:var(--text); font-size:14px }
 .result b { white-space:nowrap; font:600 13px Consolas,monospace; color:var(--accent) }
+.result .step-call { font:600 12px/1.45 Consolas,"SFMono-Regular",monospace; color:var(--accent); background:var(--tint); padding:2px 8px; border-radius:6px }
 @media (max-width:759px) { .atlas .result { min-height:3.3em } }
 #spotlight { position:relative; border-top:1px solid var(--border); padding:18px 60px 18px 24px; font-size:14px; color:var(--text) }
 #spotlight button { position:absolute; top:12px; right:14px; width:36px; height:36px }
@@ -184,6 +185,43 @@ tbody tr:hover { background:var(--bg) }
 td { color:var(--text) }
 td code { font:600 12.5px/1.5 Consolas,"SFMono-Regular",monospace; color:var(--ink); background:var(--wash); padding:2px 6px; border-radius:5px }
 #contracts-overview tbody th, #contracts-overview td:last-child { white-space:nowrap }
+#stories-section { scroll-margin-top:84px }
+.story-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px }
+.story-tabs button { min-height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-size:14px; font-weight:550 }
+.story-tabs button:hover { color:var(--ink); background:var(--wash) }
+.story-tabs button[aria-selected="true"] { background:var(--tint); border-color:var(--connector); color:var(--accent); font-weight:650 }
+.story-card { margin-top:14px; background:var(--surface); border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); overflow:hidden }
+.story-head { padding:20px 24px 16px; border-bottom:1px solid var(--border); background:var(--wash) }
+.story-badge { display:inline-block; padding:2px 9px; border-radius:99px; background:var(--tint); color:var(--accent); font-size:12px; font-weight:650; margin-bottom:8px }
+.story-head h3 { display:block; font-size:18px; line-height:1.45; font-weight:680; color:var(--ink) }
+.story-pain { margin-top:8px; font-size:13.5px; line-height:1.7; color:var(--muted) }
+.story-pain strong { color:var(--text) }
+.story-grid { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr) }
+.story-col { padding:20px 22px; min-width:0 }
+.story-col+.story-col { border-left:1px solid var(--border) }
+.story-col h4 { display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:650; color:var(--ink); margin-bottom:14px }
+.story-col h4 svg { color:var(--accent) }
+.chat-feed,.trace-feed { list-style:none; display:grid; gap:10px }
+.chat-msg { padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:var(--wash) }
+.chat-msg.role-owner { border-color:var(--rim); background:color-mix(in srgb,var(--accent) 6%,var(--surface)) }
+.chat-msg.role-bot { background:var(--surface) }
+.chat-who { display:block; font-size:12px; font-weight:650; color:var(--muted); margin-bottom:4px }
+.chat-msg.role-owner .chat-who { color:var(--accent) }
+.chat-msg p { font-size:13.5px; line-height:1.65; color:var(--ink) }
+.trace-step { padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--surface) }
+.trace-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-bottom:6px }
+.trace-num { font:700 12px Consolas,monospace; color:var(--accent) }
+.trace-layer { padding:1px 7px; border-radius:5px; background:var(--tint); color:var(--accent); font:600 11.5px Consolas,monospace }
+.trace-meta code { font:600 12.5px/1.45 Consolas,"SFMono-Regular",monospace; color:var(--ink) }
+.trace-step p { font-size:13px; line-height:1.65; color:var(--text) }
+.trace-step pre { margin-top:8px; padding:9px 11px; border-radius:8px; background:var(--wash); border:1px solid var(--border); overflow-x:auto; font:12px/1.55 Consolas,"SFMono-Regular",monospace; color:var(--ink) }
+.story-foot { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 18px; padding:14px 24px; border-top:1px solid var(--border); background:var(--wash) }
+.story-foot .arch-jump { margin:0 }
+@media (max-width:959px) {
+  .story-grid { grid-template-columns:1fr }
+  .story-col+.story-col { border-left:0; border-top:1px solid var(--border) }
+  .story-head,.story-col,.story-foot { padding-inline:16px }
+}
 .cases { margin-top:16px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
 .case { padding:22px; display:flex; flex-direction:column; gap:12px }
 .case h3 { font-size:17px; gap:10px }

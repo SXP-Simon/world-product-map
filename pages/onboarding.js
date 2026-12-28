@@ -3,7 +3,7 @@ export const onboardingPage = {
   tabLabel: "接入指南",
   tabIcon: "monitor",
   stageTitle: "连接第一个机器人",
-  intro: "在电脑上接入账号并确认主人，再决定哪些群可以唤醒机器人。外出时，可以在授权私聊里处理审批。",
+  intro: "电脑上配好一次钥匙和主人身份，出门在外用手机就能遥控干活、点按钮批 PR；桌面端、纯聊天与终端 CLI 共享同一套 L6 服务，三端能力完全等价。",
   viewBox: "0 0 1180 450",
   simulations: [
     { id: "all", label: "全部模块", icon: "monitor" },

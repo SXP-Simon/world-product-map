@@ -5,6 +5,7 @@ import { join, relative, resolve, sep } from "node:path";
 import assert from "node:assert/strict";
 import { layers, stages, hooks } from "./pages/architecture.js";
 import { contracts } from "./pages/contracts.js";
+import { stories } from "./pages/stories.js";
 import { demos } from "./labs.js";
 import { architecture } from "./architecture.js";
 
@@ -41,7 +42,10 @@ for (const [i, layer] of layers.entries()) {
   }
 }
 
-const links = new Set([...layers,...stages,...hooks,...contracts].flatMap(entry=>entry.files.map(f=>"src/"+f)));
+const links = new Set([
+  ...[...layers,...stages,...hooks,...contracts].flatMap(entry=>entry.files.map(f=>"src/"+f)),
+  ...stories.map(s=>s.source),
+]);
 for (const [path, sub] of [["l4",false],["contracts","host-ports"],["step-1",false],["onCommand",false]]) {
   const {content} = architecture(path,"repo",false,sub);
   for (const match of content.matchAll(/href="repo\/([^"]+)"/g)) links.add(match[1]);

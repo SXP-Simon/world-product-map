@@ -1,5 +1,6 @@
 import { mountLab } from "./labs.js";
 import { PAGES } from "./content.js";
+import { stories } from "./pages/stories.js";
 import { iconHtml } from "./icons.js";
 import { diagram, compactMap, nodeText } from "./diagram-helpers.js";
 import { globeArt } from "./globe.js";
@@ -14,6 +15,8 @@ const themeKey = "world-product-map-theme";
 const upstream = "https://github.com/Prism-Shadow/penguin-harness-im-connector/blob/408e0f70865cc35db2f3644162401eafc3542eb82ec160091334e014d9b4e783";
 let page, sim, linked, step, selected, timer, disposeLab;
 let flow, disconnectFlow;
+let activeStory = stories[0].id;
+const escHtml = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -51,9 +54,9 @@ function hero() {
       <h1>${home?"World 产品地图":page.stageTitle}</h1>
       ${page.intro ? `<p>${page.intro}</p>` : ""}
       ${home?`<div class="quick">
-        <button class="primary" data-action="demo">${iconHtml("play",15)} 演示自定义指令</button>
+        <button class="primary" data-action="demo">${iconHtml("play",15)} 看 1 场真实演示</button>
+        <a class="quick-link" href="#stories-section">${iconHtml("message",15)} 日常 4 个场景</a>
         <a class="quick-link" href="#lifecycle/contracts/host-ports">${iconHtml("code",15)} 底层接口契约</a>
-        <button data-action="compare">查看平台能力 ${iconHtml("chevronRight",15)}</button>
       </div>`:""}
     </div>
     ${home?globeArt():relatedLink()}
@@ -79,6 +82,48 @@ function report() {
       <a href="${upstream}/${p.source}" target="_blank" rel="noopener noreferrer">
       ${p.source.startsWith("test/") ? "回归测试" : p.source.startsWith("skills/") ? "使用指南" : p.source.startsWith("docs/") ? "查看规范" : "查看源码"} ${iconHtml("externalLink",14)}</a></div>
     </article>`).join("")}</div>
+  </section>`;
+}
+
+function storiesMarkup() {
+  const s = stories.find(item => item.id === activeStory) || stories[0];
+  return `<div class="story-tabs" role="tablist" aria-label="日常真实场景">${stories.map(item=>`<button type="button" role="tab" data-story="${item.id}" aria-selected="${item.id===s.id}">${iconHtml(item.icon,15)}${item.tab}</button>`).join("")}</div>
+  <div class="story-card">
+    <div class="story-head">
+      <span class="story-badge">${escHtml(s.badge)}</span>
+      <h3>${escHtml(s.headline)}</h3>
+      <p class="story-pain"><strong>为什么需要这套设计：</strong>${escHtml(s.pain)}</p>
+    </div>
+    <div class="story-grid">
+      <div class="story-col">
+        <h4>${iconHtml("message",16)}群里 / 手机上发生了什么</h4>
+        <ol class="chat-feed">${s.chat.map(m=>`<li class="chat-msg role-${m.role}">
+          <span class="chat-who">${escHtml(m.who)}</span>
+          <p>${escHtml(m.text)}</p>
+        </li>`).join("")}</ol>
+      </div>
+      <div class="story-col">
+        <h4>${iconHtml("code",16)}同一时刻，底层依次调了哪些接口</h4>
+        <ol class="trace-feed">${s.trace.map((t,idx)=>`<li class="trace-step">
+          <div class="trace-meta"><span class="trace-num">0${idx+1}</span><span class="trace-layer">${escHtml(t.layer)}</span><code>${escHtml(t.call)}</code></div>
+          <p>${escHtml(t.plain)}</p>
+          <pre><code>${escHtml(t.payload)}</code></pre>
+        </li>`).join("")}</ol>
+      </div>
+    </div>
+    <div class="story-foot">
+      <a class="arch-jump" href="#lifecycle/contracts/${s.contractId}">深入查看该场景对应的完整接口契约 ${iconHtml("chevronRight",15)}</a>
+      <a href="${upstream}/${s.source}" target="_blank" rel="noopener noreferrer">查看对应源码 ${iconHtml("externalLink",13)}</a>
+    </div>
+  </div>`;
+}
+
+function storiesSection() {
+  if (page.id !== "overview") return "";
+  return `<section class="report" id="stories-section">
+    <h2>${iconHtml("sparkles",20)}日常怎么用？从聊天对话一眼看到底层接口</h2>
+    <p>把抽象概念放回你每天真的会遇到的 4 件事——左边是群里和手机上的真实对话，右边是同一秒钟底层调用的函数与真实报文。</p>
+    <div id="storiesBody">${storiesMarkup()}</div>
   </section>`;
 }
 
@@ -131,7 +176,7 @@ function renderPage() {
       <div id="spotlight" hidden></div>
     </section>
     ${page.flow?architectureLinks():""}
-    ${contractsPreview()}${comparison()}${report()}</div>`;
+    ${storiesSection()}${contractsPreview()}${comparison()}${report()}</div>`;
   flow = $(".flow, .arch-svg");
   disconnectFlow = page.flow ? connectFlow(flow) : null;
   for (const button of flow.querySelectorAll("[data-node]")) {
@@ -188,6 +233,12 @@ function sync() {
       const counter = document.createElement("b");
       counter.textContent = `${step+1} / ${sim.steps.length}`;
       result.prepend(counter);
+      if (current.call) {
+        const tag = document.createElement("code");
+        tag.className = "step-call";
+        tag.textContent = current.call;
+        result.append(tag);
+      }
     }
     document.querySelectorAll("[data-step]").forEach((btn,i)=>btn.setAttribute("aria-pressed",step===i));
   }
@@ -265,6 +316,20 @@ root.addEventListener("click", e=>{
   const btn = e.target.closest("button");
   if (!btn) return;
   const data = btn.dataset;
+  if (data.story) {
+    activeStory = data.story;
+    const host = $("#storiesBody");
+    if (host) host.innerHTML = storiesMarkup();
+    return;
+  }
+  if (data.codeTab) {
+    const card = btn.closest(".contract-detail");
+    if (card) {
+      card.querySelectorAll("[data-code-tab]").forEach(b=>b.setAttribute("aria-selected", b===btn));
+      card.querySelectorAll("[data-code-panel]").forEach(p=>p.hidden = p.dataset.codePanel !== data.codeTab);
+    }
+    return;
+  }
   if (data.sim) return choose(data.sim);
   if (data.case!==undefined) {
     choose("all",page.problems[Number(data.case)]);
@@ -298,6 +363,11 @@ function route() {
   disposeLab = null;
   if (location.hash==="#overview/sim-checkin") history.replaceState(null,"","#overview/sim-command");
   const [id,path,format] = location.hash.replace(/^#\/?/,"").split("/");
+  if (id === "stories-section") {
+    if (page !== PAGES[0]) { page = PAGES[0]; renderPage(); renderPath(); }
+    $("#stories-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   const next = PAGES.find(p=>p.id===id) || PAGES[0];
   const inArchitecture = page===next && next.id==="lifecycle";
   const focused = inArchitecture && document.activeElement.closest("#architecture a");

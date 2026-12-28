@@ -98,7 +98,15 @@
 .contract-card strong { display:block; font-size:15px; font-weight:620; color:var(--ink) }
 .contract-card small { display:block; margin-top:2px; font:12px/1.45 Consolas,monospace; color:var(--muted) }
 .contract-card>svg:last-child { color:var(--muted) }
-.contract-code { margin:16px 0; padding:14px 16px; border-radius:10px; background:var(--wash); border:1px solid var(--border); overflow-x:auto; font:12.5px/1.6 Consolas,"SFMono-Regular",monospace; color:var(--ink) }
+.contract-lead { display:grid; gap:8px; padding:13px 15px; border-radius:10px; background:var(--wash); border:1px solid var(--border); margin-bottom:14px }
+.contract-lead p { font-size:13.5px; line-height:1.7; color:var(--text); margin:0 }
+.contract-lead strong { display:inline-block; margin-right:8px; padding:1px 7px; border-radius:5px; background:var(--tint); color:var(--accent); font-size:12px; font-weight:650 }
+.code-switch { display:inline-flex; gap:4px; padding:3px; border-radius:9px; background:var(--structure); margin-top:4px }
+.code-switch button { font-size:12.5px; font-weight:600; padding:5px 12px; border-radius:7px; color:var(--muted); min-height:30px }
+.code-switch button[aria-selected=true] { background:var(--surface); color:var(--accent); box-shadow:0 1px 2px #00000010 }
+.contract-code { margin:10px 0 16px; padding:14px 16px; border-radius:10px; background:var(--wash); border:1px solid var(--border); overflow-x:auto; font:12.5px/1.6 Consolas,"SFMono-Regular",monospace; color:var(--ink) }
+.contract-why { padding:11px 14px; border-radius:9px; border-left:3px solid var(--accent); background:var(--wash); font-size:13.5px; line-height:1.7; color:var(--text) }
+.contract-why strong { color:var(--ink) }
 .contract-members { display:grid; gap:10px; margin:16px 0 }
 .contract-row { padding:11px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface) }
 .contract-sig { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin-bottom:4px }
