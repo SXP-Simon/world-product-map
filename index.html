@@ -1,59 +1,165 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>World 产品地图 · PenguinHarness</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>World Map · 让 Penguin 安全接入 6 大平台</title>
+  <meta name="description" content="@penguinharness/world 可视化能力图解与源码提取接口地图。" />
   <link rel="icon" type="image/svg+xml" href="./penguin-logo.svg" />
   <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="./architecture.css" />
-  <link rel="stylesheet" href="./labs.css" />
-  <link rel="stylesheet" href="./flow.css" />
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a class="brand" href="#overview" id="brandHome" title="回到总览">
-          <img class="brand-badge" src="./penguin-logo.svg" alt="" width="34" height="34" />
-          <span class="brand-name">World</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <img src="./penguin-logo.svg" alt="" width="24" height="24" />
+        <span class="brand-name">World Map</span>
+        <span class="brand-ver" id="brandVersion">v0.1.0</span>
+      </a>
+
+      <nav class="topnav" aria-label="页面导航">
+        <a href="#why">定位对比</a>
+        <a href="#replay">能力演练</a>
+        <a href="#topology">架构拓扑</a>
+        <a href="#reference">接口清单</a>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="openSearchTop" title="全局搜索 (Ctrl+K)" aria-label="全局搜索">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggle" title="切换深浅主题" aria-label="切换深浅主题">
+          <span id="themeIcon"></span>
+        </button>
+        <a class="repo-pill" id="repoLink" href="https://github.com/Prism-Shadow/penguin-harness-im-connector" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+          <span id="repoCommit">main</span>
         </a>
+      </div>
+    </div>
+  </header>
 
-        <nav class="nav-tabs" id="navTabs" aria-label="架构视图导航"></nav>
+  <main id="top" class="page">
+    <!-- Hero: Value first + 6 official platform icons + Search / Copy for Agent -->
+    <section class="hero">
+      <div class="hero-kicker">
+        <span class="dot-live"></span>
+        <span id="heroMeta">正在加载源码数据…</span>
+      </div>
+      <h1>让 Penguin 安全接入 <span class="accent-txt">6 大平台</span></h1>
+      <p class="hero-sub">群聊协作 · 手机审 PR · 扩展 0-Token 秒回 · 守住本机权限</p>
 
-        <div class="topbar-right">
-          <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navTabs"></button>
-          <a
-            class="icon-link"
-            href="https://github.com/Prism-Shadow/penguin-harness-im-connector"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="GitHub 仓库"
-            aria-label="GitHub 仓库"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          </a>
-          <button type="button" class="theme-toggle" id="themeToggle" title="切换浅色 / 深色" aria-label="切换浅色或深色主题">
-            <span id="themeIcon"></span>
-          </button>
+      <div class="platform-dock" id="platformDock" aria-label="已接入平台"></div>
+
+      <div class="hero-bar">
+        <button type="button" class="search-trigger" id="openSearchHero">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>搜接口、world_* 工具、CLI、路由或表名…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button type="button" class="btn-agent" id="copyForAgent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span id="copyForAgentLabel">复制给 Agent</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Section 1: Paradigm Shift Contrast (respectful architectural comparison, inspired by Penguin Harness OS) -->
+    <section id="why" class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">ARCHITECTURE SHIFT</span>
+          <h2>从单点 Bot 接入，到 Agent Harness 统一协作层</h2>
         </div>
       </div>
-    </header>
+      <div id="beforeAfterStage"></div>
+    </section>
 
-    <main class="page" id="pageRoot"></main>
+    <!-- Section 2: Interactive 4-Step State-Machine Replay (inspired by Penguin Blog chatbot-rsi Fig 2) -->
+    <section id="replay" class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">LIVE WALKTHROUGH</span>
+          <h2>点一下看真实链路怎么跑</h2>
+        </div>
+        <div class="pill-row compact" id="replayTabs" role="tablist"></div>
+      </div>
+      <div id="replayStage"></div>
+    </section>
 
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <span class="footer-brand">@penguinharness/world · PenguinHarness 多平台协作插件</span>
-        <nav class="footer-links" aria-label="规范与源码链接">
-          <a href="https://github.com/Prism-Shadow/penguin-harness-im-connector/blob/main/docs/world-product-modeling.md" target="_blank" rel="noopener noreferrer">产品与架构建模</a>
-          <a href="https://github.com/Prism-Shadow/penguin-harness-im-connector/blob/main/docs/world-extension-runtime.md" target="_blank" rel="noopener noreferrer">常驻扩展运行时规范</a>
-          <a href="https://github.com/Prism-Shadow/penguin-harness-im-connector/blob/main/skills/world-collaboration/SKILL.md" target="_blank" rel="noopener noreferrer">协作用法参考</a>
-          <a href="https://github.com/Prism-Shadow/penguin-harness-im-connector" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
-        </nav>
+    <!-- Section 3: Visual SVG Topology + L0-L8 Stack + 3 Repos (inspired by Super-agent Fig 1) -->
+    <section id="topology" class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">ARCHITECTURE</span>
+          <h2>架构拓扑与代码分层</h2>
+        </div>
+        <div class="seg-switch" role="tablist" aria-label="架构视图">
+          <button type="button" role="tab" data-topo-mode="svg" aria-selected="true">核心拓扑</button>
+          <button type="button" role="tab" data-topo-mode="layers" aria-selected="false">L0–L8 代码</button>
+          <button type="button" role="tab" data-topo-mode="repos" aria-selected="false">三仓边界</button>
+        </div>
+      </div>
+      <div id="topologyStage" class="stage-card"></div>
+    </section>
+
+    <!-- Section 4: Platform Matrix + Compact Code-Derived Reference (Click row -> Drawer) -->
+    <section id="reference" class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">CODE-DERIVED LEDGER</span>
+          <h2>平台能力与底层接口速查</h2>
+        </div>
+        <div id="statPills" class="stat-pills"></div>
+      </div>
+
+      <div class="explorer-shell">
+        <div class="explorer-tabs" id="explorerTabs" role="tablist">
+          <button type="button" role="tab" data-exp-tab="platforms" aria-selected="true">6 平台能力</button>
+          <button type="button" role="tab" data-exp-tab="contracts" aria-selected="false">核心接口 (7)</button>
+          <button type="button" role="tab" data-exp-tab="tools" aria-selected="false">Agent 工具 (19)</button>
+          <button type="button" role="tab" data-exp-tab="api" aria-selected="false">HTTP &amp; CLI</button>
+          <button type="button" role="tab" data-exp-tab="storage" aria-selected="false">SQLite &amp; 磁盘</button>
+          <button type="button" role="tab" data-exp-tab="defaults" aria-selected="false">安全默认值 (9)</button>
+        </div>
+        <div id="explorerBody" class="explorer-body"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><strong>@penguinharness/world</strong> · Apache-2.0 · 源码自动提取并校验断链</span>
+      <div class="footer-links">
+        <a id="footerRepo" href="https://github.com/Prism-Shadow/penguin-harness-im-connector" target="_blank" rel="noopener noreferrer">World 仓库</a>
+        <a href="https://github.com/Prism-Shadow/penguin-harness" target="_blank" rel="noopener noreferrer">PenguinHarness</a>
+        <a href="https://github.com/SXP-Simon/penguin-world-extensions" target="_blank" rel="noopener noreferrer">扩展与看板</a>
       </div>
     </footer>
-  </div>
+  </main>
+
+  <!-- Slide-Over Technical Inspector Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="inspectorDrawer" aria-label="接口与源码详情" hidden>
+    <header class="drawer-head">
+      <div class="drawer-head-left">
+        <span class="drawer-badge" id="drawerBadge"></span>
+        <h3 id="drawerTitle">详情</h3>
+      </div>
+      <button type="button" class="icon-btn" id="drawerClose" title="关闭 (Esc)" aria-label="关闭抽屉">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Ctrl+K Command Palette -->
+  <dialog class="cmd-modal" id="cmdModal" aria-label="全局搜索">
+    <div class="cmd-head">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="cmdInput" type="search" placeholder="搜索 WorldHostRunner、world_send_message、approvals、L4…" autocomplete="off" />
+      <kbd>ESC</kbd>
+    </div>
+    <div id="cmdResults" class="cmd-results"></div>
+  </dialog>
 
   <script type="module" src="./app.js"></script>
 </body>
