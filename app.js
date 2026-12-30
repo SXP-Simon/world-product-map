@@ -26,7 +26,11 @@ const state = {
   treeMode: "cli", // cli | tools | http | ports
   treeQuery: "",
   seqId: SEQUENCE_SCENARIOS[0].id,
-  seqPlatform: "qq",
+  seqVariantByScenario: {
+    "group-modes": "mention",
+    "media-flow": "qq",
+    "im-chat-steer": "feishu",
+  },
   seqStep: 0,
   seqPlaying: false,
   seqTimer: null,
@@ -108,10 +112,11 @@ function renderSequences() {
       ${glyph(s.icon, 13)}<span>${esc(s.tab)}</span>
     </button>`,
   ).join("");
+  const activeVar = state.seqVariantByScenario[state.seqId] || "";
   $("seqStage").innerHTML = renderSequenceDiagram(
     state.atlas,
     state.seqId,
-    state.seqPlatform,
+    activeVar,
     state.seqStep,
     state.seqPlaying,
   );
@@ -132,7 +137,8 @@ function toggleSeq() {
     return;
   }
   const sc = SEQUENCE_SCENARIOS.find((s) => s.id === state.seqId) || SEQUENCE_SCENARIOS[0];
-  const stepCount = sc.build(state.seqPlatform).steps.length;
+  const activeVar = state.seqVariantByScenario[state.seqId] || "";
+  const stepCount = sc.build(activeVar).steps.length;
   state.seqPlaying = true;
   renderSequences();
   state.seqTimer = setInterval(() => {
@@ -336,10 +342,11 @@ function bindEvents() {
       return;
     }
 
-    const seqPf = t.closest("[data-seq-pf]");
-    if (seqPf) {
+    const seqVar = t.closest("[data-seq-var]");
+    if (seqVar) {
       stopSeq();
-      state.seqPlatform = seqPf.dataset.seqPf;
+      state.seqVariantByScenario[state.seqId] = seqVar.dataset.seqVar;
+      state.seqStep = 0;
       renderSequences();
       return;
     }

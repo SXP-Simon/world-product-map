@@ -175,13 +175,189 @@ export const PLATFORM_L2_PROFILES = {
   },
 };
 
+export const GROUP_MODE_PROFILES = {
+  mention: {
+    id: "mention",
+    label: "仅 @ 唤醒（推荐）",
+    badge: "省开销 · 保留群聊背景",
+    lanes: ["单群聊天", "平台推送", "World 引擎", "Penguin AI"],
+    phaseLabels: [
+      { afterIndex: -1, text: "未 @ 机器人时：只安静记录当背景音，不唤醒 AI（0 模型开销）", tone: "in" },
+      { afterIndex: 1, text: "有人 @ 机器人时：自动带上刚聊的几句背景唤醒 AI，听得懂上下文", tone: "out" },
+    ],
+    steps: [
+      {
+        from: 0, to: 1, label: "群友日常闲聊（未 @）", sub: "平台开了全量消息才会推过来",
+        code: "on: 'mention' + retainHistory: true",
+        detail: "如果平台侧开通了全量群消息推送，普通闲聊会进入 World；若平台只推 @ 消息，则普通闲聊根本不会发过来。",
+        file: "src/engine/lifecycle.ts", line: 777,
+      },
+      {
+        from: 1, to: 2, label: "静默存进本机历史即结束", sub: "不唤醒 AI · 0 开销 · 不插嘴",
+        code: "recordInboundHistory() → outcome: 'ignored' (reason: 'not_mentioned')",
+        detail: "消息按群安静保存到本机记录，直接跳过大模型调用，既不打扰群友也不花一分钱。",
+        file: "src/engine/lifecycle.ts", line: 802,
+      },
+      {
+        from: 0, to: 2, label: "有人 @机器人 提问（或敲 /指令）", sub: "支持空 @ 唤醒 · /stop /new 直接生效",
+        code: "mentioned: true（或命中 /stop /new /status 与扩展 /指令）",
+        detail: "只要 @ 到机器人（哪怕没附带文字）就会唤醒；像 /stop、/new、回复提问选项等控制命令会走快通道立即生效。",
+        file: "src/engine/lifecycle.ts", line: 794,
+      },
+      {
+        from: 2, to: 3, label: "附带最近 4 条未读群聊给 AI", sub: "15 分钟内背景音 · AI 不失忆",
+        code: "formatUnreadAmbientGroupContext() // 最多 4 条 · 标注每条发件人权限",
+        detail: "把大家刚聊的几句（15 分钟内最多 4 条）作为背景参考一起交给 AI，并严格标明发件人身份，防止闲聊冒充指令。",
+        file: "src/engine/inbound-envelope.ts", line: 140,
+      },
+      {
+        from: 3, to: 0, label: "给出自然回复并写回历史", sub: "按原群回复 · 绝不串群",
+        code: "sendChecked() → transport.sendMessage() → 写回本机历史",
+        detail: "AI 结合刚才的讨论给出贴合语境的回答，通过安全校验后发回原群。",
+        file: "src/engine/delivery-checked.ts", line: 52,
+      },
+    ],
+    note: "提示：「平台推不推未 @ 消息」由 QQ/飞书/Discord 后台权限决定，「本机唤不唤醒 AI」由这里的模式决定。电脑离线重启后默认跳过旧消息防刷屏，也可改摘要补看。",
+    contractId: "inbound-payload",
+    testFile: "test/world-progressive-history-ambient.test.ts",
+  },
+  unbound: {
+    id: "unbound",
+    label: "刚进新群（未绑定）",
+    badge: "默认安全静默 · 绝不乱插嘴",
+    lanes: ["刚拉进的新群", "平台适配层", "World 引擎", "主人控制台"],
+    phaseLabels: [
+      { afterIndex: -1, text: "机器人被拉进任何陌生新群时默认保持安静，等你确认后再开启对话", tone: "in" },
+    ],
+    steps: [
+      {
+        from: 0, to: 1, label: "新群里发出消息（含 @机器人）", sub: "平台把新群事件推给本机",
+        code: "groupJoinPolicy: 'discover_only'（账号默认策略）",
+        detail: "只要机器人被拉进新群并收到第一条消息，系统就能自动发现这个群，无需手填群号。",
+        file: "src/cli/http-client.ts", line: 186,
+      },
+      {
+        from: 1, to: 2, label: "检查关联：该群尚未绑定会话", sub: "默认不自动建对话、不回话",
+        code: "bindings.length === 0 → handleUnboundInboundFrame()",
+        detail: "除非你专门把该账号改成了「新群自动建会话」，否则未绑定的群绝不会自动唤醒 AI 或发欢迎语。",
+        file: "src/engine/lifecycle.ts", line: 760,
+      },
+      {
+        from: 2, to: 3, label: "登记进「待绑定群列表」", sub: "面板与 CLI 立即可见",
+        code: "world_discovered_scopes → 远程控制面板 / penguin world ls",
+        detail: "新群会自动出现在 Penguin 远程控制侧边栏里，标注为未启用状态。",
+        file: "src/storage/world-db.ts", line: 128,
+      },
+      {
+        from: 3, to: 2, label: "主人一键关联并选择接收模式", sub: "可选仅 @ / 只记不回 / 全量",
+        code: "world_manage_binding({ scopeKey, on: 'mention', retainHistory: true })",
+        detail: "你点一下关联对话并选好模式后，这个群才正式开始按规则运转。",
+        file: "src/agent/tool-defs-governance.ts", line: 392,
+      },
+    ],
+    note: "如果希望拉进新群立刻可用，也可以在账号设置里把新群策略切换为「自动创建独立会话」，仍默认只响应 @。",
+    contractId: "inbound-payload",
+    testFile: "test/world-live-controller.test.ts",
+  },
+  observe: {
+    id: "observe",
+    label: "只记不回（静默留痕）",
+    badge: "全程零打扰 · 专供回顾与汇总",
+    lanes: ["信息源群", "平台适配层", "World 本地历史", "电脑端 / 汇总任务"],
+    phaseLabels: [
+      { afterIndex: -1, text: "群里全程不说话，只把消息安静存进你电脑，需要时随时让 AI 回顾总结", tone: "in" },
+    ],
+    steps: [
+      {
+        from: 0, to: 1, label: "群里持续产生聊天与文件", sub: "无论是否 @ 机器人",
+        code: "binding: { on: 'off', retainHistory: true }",
+        detail: "适合行业资讯群、项目通知群或临时禁言期——机器人只做安静的记录员。",
+        file: "src/engine/lifecycle.ts", line: 775,
+      },
+      {
+        from: 1, to: 2, label: "静默写入本机历史与附件目录", sub: "永不唤醒 AI · 0 模型消耗",
+        code: "recordInboundHistory() → outcome: 'observed' (reason: 'observe_only')",
+        detail: "所有消息和发言人真名都只保存在你自己的电脑数据库里，绝不会向群里发任何内容。",
+        file: "src/engine/lifecycle.ts", line: 816,
+      },
+      {
+        from: 3, to: 2, label: "你在电脑端或定时任务按需读取", sub: "按游标只拉上次之后的新消息",
+        code: "world_read_history(scopeKey, sinceSeq)  // 或 penguin world history --json",
+        detail: "想看群里聊了什么时，直接在电脑端问 AI 或跑定时汇总，只读新增内容，不打扰群友。",
+        file: "src/agent/tool-defs-read.ts", line: 544,
+      },
+      {
+        from: 2, to: 3, label: "在本机或私密看板输出摘要", sub: "源群继续保持安静",
+        code: "电脑端直接展示，或经确认后再发往指定汇报群",
+        detail: "总结结果默认只给你自己看；即使电脑端继续追问讨论，也不会误发回原来的群。",
+        file: "src/engine/approval-cards.ts", line: 183,
+      },
+    ],
+    note: "依赖平台开通群消息接收权限；如果平台本身不推送普通闲聊（如仅开启 @ 权限的 QQ 群），本机也只能记录被 @ 到的消息。",
+    contractId: "inbound-payload",
+    testFile: "test/world-presets-settings-cursor.test.ts",
+  },
+  all: {
+    id: "all",
+    label: "全量接收（防抖与过滤）",
+    badge: "适合专属小群 · 可叠规则降噪",
+    lanes: ["高频群聊", "防抖与过滤", "World 引擎", "Penguin AI"],
+    phaseLabels: [
+      { afterIndex: -1, text: "无需每次 @ 机器人，但通过防抖合并与过滤规则避免每句闲聊都烧大模型", tone: "in" },
+    ],
+    steps: [
+      {
+        from: 0, to: 1, label: "群友连续发多条短消息", sub: "无需 @ 机器人即可进入处理",
+        code: "binding: { on: 'all', inboundFilter: 'burst_debounce_3s' }",
+        detail: "适合只有你和少数协作者的专属群、告警群或客服频道，说话不用每次都敲 @。",
+        file: "src/engine/lifecycle.ts", line: 777,
+      },
+      {
+        from: 1, to: 2, label: "防抖合并 + 规则脚本过滤闲聊", sub: "3 秒连发合 1 条 · 无关闲聊直接丢弃",
+        code: "debounce(3000ms) → filter script => { action: 'drop' | 'dispatch' }",
+        detail: "先合并连发消息，再按关键词/抽样脚本筛掉「哈哈」「好的」等纯闲聊，避免无意义的大模型开销。",
+        file: "src/engine/turn-dispatcher.ts", line: 1,
+      },
+      {
+        from: 2, to: 3, label: "命中的有效消息唤醒 AI", sub: "普通群友仍受工具权限守卫保护",
+        code: "runner.startTask(sessionId, envelope) + HostToolGuard",
+        detail: "全量接收不等于放开权限——普通群友即使不用 @ 也能说话，依然不能越权操作你电脑上的文件。",
+        file: "src/agent/tool-guard.ts", line: 205,
+      },
+      {
+        from: 3, to: 0, label: "按设定方式回复（或仅记录不外发）", sub: "可选原路回复 / 主动发 / 仅后台思考",
+        code: "back: 'reply' | 'send' | 'off'  // 服务离线重启默认 skip_to_now 防刷屏",
+        detail: "可自由选择把回复直接发回群里，或设为只思考不外发；电脑断线重启后默认跳过离线积压，避免连环刷屏。",
+        file: "src/engine/account-settings.ts", line: 233,
+      },
+    ],
+    note: "不建议在几十人的热闹大群直接裸开全量模式——配合防抖/关键词过滤，或切回「仅 @ 唤醒」体验更省钱也更安静。",
+    contractId: "host-runner",
+    testFile: "test/world-live-controller.test.ts",
+  },
+};
+
 export const SEQUENCE_SCENARIOS = [
+  {
+    id: "group-modes",
+    tab: "单群 4 种接收模式",
+    icon: "sliders",
+    variantKind: "mode",
+    variantPrompt: "切换单群接收模式，看机器人什么时候安静记录、什么时候才唤醒 AI：",
+    variants: ["mention", "unbound", "observe", "all"],
+    badge: "刚进新群 · 只记不回 · 仅 @ 唤醒 · 全量接收",
+    build(modeId) {
+      return GROUP_MODE_PROFILES[modeId] || GROUP_MODE_PROFILES.mention;
+    },
+  },
   {
     id: "media-flow",
     tab: "文件与图片收发",
     icon: "image",
+    variantKind: "platform",
+    variantPrompt: "切换平台，看左侧适配层如何自动翻译（右侧引擎、AI 与 CLI 不变）：",
+    variants: ["qq", "feishu", "discord", "telegram", "wechat"],
     badge: "切换平台，右侧引擎与命令完全一致",
-    platforms: ["qq", "feishu", "discord", "telegram", "wechat"],
     build(pfId) {
       const p = PLATFORM_L2_PROFILES[pfId] || PLATFORM_L2_PROFILES.qq;
       return {
@@ -242,10 +418,12 @@ export const SEQUENCE_SCENARIOS = [
   },
   {
     id: "im-chat-steer",
-    tab: "群聊协作与中途插话",
+    tab: "群聊中途插话与权限",
     icon: "message",
+    variantKind: "platform",
+    variantPrompt: "切换平台，看左侧适配层如何自动翻译（右侧调度与权限逻辑不变）：",
+    variants: ["qq", "feishu", "discord", "telegram", "wechat"],
     badge: "干活途中可补充要求 · 耗时自动报进度",
-    platforms: ["qq", "feishu", "discord", "telegram", "wechat"],
     build(pfId) {
       const p = PLATFORM_L2_PROFILES[pfId] || PLATFORM_L2_PROFILES.feishu;
       return {
@@ -299,8 +477,9 @@ export const SEQUENCE_SCENARIOS = [
     id: "im-github-loop",
     tab: "群聊 × GitHub 协作修 PR",
     icon: "gitPr",
+    variantKind: "none",
+    variants: [],
     badge: "群里派活 · 独立目录改代码 · 私聊审批合并",
-    platforms: [],
     build() {
       return {
         lanes: ["聊天群 / 私聊", "GitHub PR", "World 调度与审批", "独立代码任务"],
@@ -355,8 +534,9 @@ export const SEQUENCE_SCENARIOS = [
     id: "cross-group-ext",
     tab: "跨群汇总与轻量扩展",
     icon: "zap",
+    variantKind: "none",
+    variants: [],
     badge: "固定规则不费模型 · 跨群按进度增量总结",
-    platforms: [],
     build() {
       return {
         lanes: ["多个信息源群", "World 引擎", "独立扩展沙箱", "临时总结会话", "汇报目标群"],
@@ -397,10 +577,11 @@ export const SEQUENCE_SCENARIOS = [
   },
 ];
 
-export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepIdx, playing) {
+export function renderSequenceDiagram(atlas, scenarioId, variantId, activeStepIdx, playing) {
   const sc = SEQUENCE_SCENARIOS.find((s) => s.id === scenarioId) || SEQUENCE_SCENARIOS[0];
-  const validPf = sc.platforms.includes(platformId) ? platformId : sc.platforms[0] || "qq";
-  const built = sc.build(validPf);
+  const variants = sc.variants || [];
+  const validVar = variants.includes(variantId) ? variantId : variants[0] || "";
+  const built = sc.build(validVar);
   const lanes = built.lanes;
   const nLanes = lanes.length;
   const W = 1020;
@@ -429,15 +610,21 @@ export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepI
   });
   const H = y + 22;
 
-  const pfSwitcher = sc.platforms.length
+  const variantSwitcher = variants.length
     ? `<div class="pf-switch-bar">
-        <span class="pf-switch-label">切换平台，看左侧适配层如何自动翻译（右侧引擎、AI 与 CLI 不变）：</span>
+        <span class="pf-switch-label">${esc(sc.variantPrompt || "切换视角：")}</span>
         <div class="pf-switch-pills">
-          ${sc.platforms
-            .map((pid) => {
-              const prof = PLATFORM_L2_PROFILES[pid];
-              return `<button type="button" class="pf-mini" data-seq-pf="${esc(pid)}" aria-selected="${pid === validPf}">
-                ${platformIconSvg(pid, 15)}<span>${esc(prof.label)}</span>
+          ${variants
+            .map((vid) => {
+              if (sc.variantKind === "mode") {
+                const prof = GROUP_MODE_PROFILES[vid];
+                return `<button type="button" class="pf-mini" data-seq-var="${esc(vid)}" aria-selected="${vid === validVar}">
+                  <span>${esc(prof.label)}</span>
+                </button>`;
+              }
+              const prof = PLATFORM_L2_PROFILES[vid];
+              return `<button type="button" class="pf-mini" data-seq-var="${esc(vid)}" aria-selected="${vid === validVar}">
+                ${platformIconSvg(vid, 15)}<span>${esc(prof.label)}</span>
               </button>`;
             })
             .join("")}
@@ -506,7 +693,7 @@ export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepI
     <div class="seq-head">
       <div class="seq-head-left">
         <h3>${esc(sc.tab)}</h3>
-        <span class="badge info">${esc(sc.badge)}</span>
+        <span class="badge info">${esc(built.badge || sc.badge)}</span>
       </div>
       <div class="seq-head-actions">
         <button type="button" class="pill active" data-open-contract="${esc(built.contractId)}">${glyph("code", 13)} 查看接口定义</button>
@@ -514,7 +701,7 @@ export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepI
       </div>
     </div>
 
-    ${pfSwitcher}
+    ${variantSwitcher}
     <div class="seq-scroll">${svg}</div>
 
     <div class="seq-inspector">

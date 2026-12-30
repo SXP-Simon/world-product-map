@@ -44,17 +44,17 @@ test("Replay scenarios, sequence diagrams, and product nodes reference valid atl
     assert.equal(sc.steps.length, 4, sc.id);
     assert.ok(contractIds.has(sc.contractId), sc.contractId);
   }
-  assert.ok(SEQUENCE_SCENARIOS.length >= 4);
+  assert.ok(SEQUENCE_SCENARIOS.length >= 5);
   for (const seq of SEQUENCE_SCENARIOS) {
-    const pfList = seq.platforms.length ? seq.platforms : ["qq"];
-    for (const pf of pfList) {
-      const built = seq.build(pf);
-      assert.ok(built.lanes.length >= 4, `${seq.id}:${pf}`);
-      assert.ok(built.steps.length >= 4, `${seq.id}:${pf}`);
+    const varList = seq.variants?.length ? seq.variants : [""];
+    for (const v of varList) {
+      const built = seq.build(v);
+      assert.ok(built.lanes.length >= 4, `${seq.id}:${v}`);
+      assert.ok(built.steps.length >= 4, `${seq.id}:${v}`);
       assert.ok(contractIds.has(built.contractId), built.contractId);
       for (const st of built.steps) {
-        assert.ok(st.from >= 0 && st.from < built.lanes.length, `${seq.id}:${pf} from`);
-        assert.ok(st.to >= 0 && st.to < built.lanes.length, `${seq.id}:${pf} to`);
+        assert.ok(st.from >= 0 && st.from < built.lanes.length, `${seq.id}:${v} from`);
+        assert.ok(st.to >= 0 && st.to < built.lanes.length, `${seq.id}:${v} to`);
       }
     }
   }
