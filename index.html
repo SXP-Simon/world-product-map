@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>World Map · CLI/接口树与多平台动作序列</title>
-  <meta name="description" content="@penguinharness/world 源码自动提取接口树、QQ 文件/图片双向收发动作序列图与 L0-L8 分层地图。" />
+  <title>World Map · 跨平台动作序列与接口全景</title>
+  <meta name="description" content="@penguinharness/world 跨 6 平台动作序列图、CLI/工具/HTTP 接口树与 L0-L8 分层地图。" />
   <link rel="icon" type="image/svg+xml" href="./penguin-logo.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -18,10 +18,9 @@
       </a>
 
       <nav class="topnav" aria-label="页面导航">
-        <a href="#interface-tree">接口树状图</a>
         <a href="#sequences">动作序列</a>
-        <a href="#why">定位对比</a>
-        <a href="#topology">架构分层</a>
+        <a href="#interface-tree">接口树</a>
+        <a href="#architecture">分层与定位</a>
         <a href="#reference">平台与账本</a>
       </nav>
 
@@ -41,21 +40,21 @@
   </header>
 
   <main id="top" class="page">
-    <!-- Hero -->
+    <!-- Hero: Spacious, calm, truly 6-platform -->
     <section class="hero">
       <div class="hero-kicker">
         <span class="dot-live"></span>
         <span id="heroMeta">正在加载源码数据…</span>
       </div>
-      <h1>让 Penguin 安全接入 <span class="accent-txt">6 大平台</span></h1>
-      <p class="hero-sub">先看全部 CLI 与接口树，再按真实场景走一遍动作序列（含 QQ 文件 / 图片双向收发）</p>
+      <h1>一套协议，接入 <span class="accent-txt">6 大协作平台</span></h1>
+      <p class="hero-sub">QQ · 飞书 · Discord · Telegram · GitHub · 微信共用同一套调度、权限守卫、文件收发与 CLI 接口</p>
 
       <div class="platform-dock" id="platformDock" aria-label="已接入平台"></div>
 
       <div class="hero-bar">
         <button type="button" class="search-trigger" id="openSearchHero">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>搜 CLI（call send / history）、world_* 工具、HTTP 路由或 TS 接口…</span>
+          <span>搜 CLI、world_* 工具、HTTP 路由或 TS 接口…</span>
           <kbd>Ctrl K</kbd>
         </button>
         <button type="button" class="btn-agent" id="copyForAgent">
@@ -65,50 +64,40 @@
       </div>
     </section>
 
-    <!-- Section 1: Interactive CLI & Interface Tree -->
-    <section id="interface-tree" class="section">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">COMMAND &amp; INTERFACE TREE</span>
-          <h2>全部 CLI 命令、Agent 工具与接口树状图</h2>
-        </div>
-        <div id="statPills" class="stat-pills"></div>
-      </div>
-      <div id="treeStage"></div>
-    </section>
-
-    <!-- Section 2: Multi-Swimlane Action Sequence Diagrams -->
+    <!-- Section 1: Cross-Platform Action Sequences (Read-first visual story) -->
     <section id="sequences" class="section">
       <div class="section-head">
         <div>
           <span class="eyebrow">ACTION SEQUENCES</span>
-          <h2>核心场景动作序列（含 QQ 文件 / 图片双向收发）</h2>
+          <h2>一条消息或文件，怎样穿过 6 个平台与 Harness</h2>
         </div>
         <div class="pill-row compact" id="seqTabs" role="tablist"></div>
       </div>
       <div id="seqStage"></div>
     </section>
 
-    <!-- Section 3: Respectful Paradigm Shift Contrast -->
-    <section id="why" class="section">
+    <!-- Section 2: Airy Single-Focus Command & Interface Tree -->
+    <section id="interface-tree" class="section">
       <div class="section-head">
         <div>
-          <span class="eyebrow">ARCHITECTURE SHIFT</span>
-          <h2>从单点 Bot 接入，到 Agent Harness 统一协作层</h2>
+          <span class="eyebrow">COMMAND &amp; INTERFACE TREE</span>
+          <h2>CLI 命令、Agent 工具与接口树</h2>
         </div>
+        <div id="statPills" class="stat-pills"></div>
       </div>
-      <div id="beforeAfterStage"></div>
+      <div id="treeStage"></div>
     </section>
 
-    <!-- Section 4: L0-L8 Layer Stack + Core Topology + 3 Repos -->
-    <section id="topology" class="section">
+    <!-- Section 3: Architecture, Paradigm Shift & Ecosystem (Unified, calm) -->
+    <section id="architecture" class="section">
       <div class="section-head">
         <div>
-          <span class="eyebrow">LAYERS &amp; TOPOLOGY</span>
-          <h2>代码分层与核心拓扑</h2>
+          <span class="eyebrow">ARCHITECTURE</span>
+          <h2>代码分层、架构定位与三仓边界</h2>
         </div>
         <div class="seg-switch" role="tablist" aria-label="架构视图">
           <button type="button" role="tab" data-topo-mode="layers" aria-selected="true">L0–L8 分层</button>
+          <button type="button" role="tab" data-topo-mode="shift" aria-selected="false">定位对比</button>
           <button type="button" role="tab" data-topo-mode="svg" aria-selected="false">模块拓扑</button>
           <button type="button" role="tab" data-topo-mode="repos" aria-selected="false">三仓边界</button>
         </div>
@@ -116,12 +105,12 @@
       <div id="topologyStage" class="stage-card"></div>
     </section>
 
-    <!-- Section 5: 6-Platform Matrix & Code-Derived Ledger -->
+    <!-- Section 4: 6-Platform Matrix & Code-Derived Ledger -->
     <section id="reference" class="section">
       <div class="section-head">
         <div>
           <span class="eyebrow">CAPABILITIES &amp; LEDGER</span>
-          <h2>6 平台能力红绿灯与底层账本</h2>
+          <h2>6 平台能力对照与安全默认值</h2>
         </div>
       </div>
 
@@ -137,7 +126,7 @@
     </section>
 
     <footer class="footer">
-      <span><strong>@penguinharness/world</strong> · Apache-2.0 · 源码自动提取并校验断链</span>
+      <span><strong>@penguinharness/world</strong> · Apache-2.0 · 由源码自动提取并校验断链</span>
       <div class="footer-links">
         <a id="footerRepo" href="https://github.com/Prism-Shadow/penguin-harness-im-connector" target="_blank" rel="noopener noreferrer">World 仓库</a>
         <a href="https://github.com/Prism-Shadow/penguin-harness" target="_blank" rel="noopener noreferrer">PenguinHarness</a>
@@ -165,7 +154,7 @@
   <dialog class="cmd-modal" id="cmdModal" aria-label="全局搜索">
     <div class="cmd-head">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="cmdInput" type="search" placeholder="搜索 call send、history、world_send_message、approvals、L4…" autocomplete="off" />
+      <input id="cmdInput" type="search" placeholder="搜索 call send、history、world_send_message、feishu、L4…" autocomplete="off" />
       <kbd>ESC</kbd>
     </div>
     <div id="cmdResults" class="cmd-results"></div>

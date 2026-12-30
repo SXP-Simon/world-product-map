@@ -46,12 +46,16 @@ test("Replay scenarios, sequence diagrams, and product nodes reference valid atl
   }
   assert.ok(SEQUENCE_SCENARIOS.length >= 4);
   for (const seq of SEQUENCE_SCENARIOS) {
-    assert.ok(seq.lanes.length >= 4, seq.id);
-    assert.ok(seq.steps.length >= 5, seq.id);
-    assert.ok(contractIds.has(seq.contractId), seq.contractId);
-    for (const st of seq.steps) {
-      assert.ok(st.from >= 0 && st.from < seq.lanes.length, `${seq.id} from`);
-      assert.ok(st.to >= 0 && st.to < seq.lanes.length, `${seq.id} to`);
+    const pfList = seq.platforms.length ? seq.platforms : ["qq"];
+    for (const pf of pfList) {
+      const built = seq.build(pf);
+      assert.ok(built.lanes.length >= 4, `${seq.id}:${pf}`);
+      assert.ok(built.steps.length >= 4, `${seq.id}:${pf}`);
+      assert.ok(contractIds.has(built.contractId), built.contractId);
+      for (const st of built.steps) {
+        assert.ok(st.from >= 0 && st.from < built.lanes.length, `${seq.id}:${pf} from`);
+        assert.ok(st.to >= 0 && st.to < built.lanes.length, `${seq.id}:${pf} to`);
+      }
     }
   }
   for (const node of Object.values(PRODUCT_NODES)) {

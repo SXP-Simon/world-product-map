@@ -23,13 +23,14 @@ const $ = (id) => document.getElementById(id);
 const state = {
   atlas: null,
   agentMd: "",
-  treeMode: "all", // all | cli | tools | http | ports
+  treeMode: "cli", // cli | tools | http | ports
   treeQuery: "",
   seqId: SEQUENCE_SCENARIOS[0].id,
+  seqPlatform: "qq",
   seqStep: 0,
   seqPlaying: false,
   seqTimer: null,
-  topoMode: "layers", // layers | svg | repos
+  topoMode: "layers", // layers | shift | svg | repos
   capFilter: "all",
   expTab: "platforms", // platforms | contracts | storage | defaults
   expQuery: "",
@@ -109,7 +110,13 @@ function renderSequences() {
       ${glyph(s.icon, 13)}<span>${esc(s.tab)}</span>
     </button>`,
   ).join("");
-  $("seqStage").innerHTML = renderSequenceDiagram(state.atlas, state.seqId, state.seqStep, state.seqPlaying);
+  $("seqStage").innerHTML = renderSequenceDiagram(
+    state.atlas,
+    state.seqId,
+    state.seqPlatform,
+    state.seqStep,
+    state.seqPlaying,
+  );
 }
 
 function stopSeq() {
@@ -127,10 +134,11 @@ function toggleSeq() {
     return;
   }
   const sc = SEQUENCE_SCENARIOS.find((s) => s.id === state.seqId) || SEQUENCE_SCENARIOS[0];
+  const stepCount = sc.build(state.seqPlatform).steps.length;
   state.seqPlaying = true;
   renderSequences();
   state.seqTimer = setInterval(() => {
-    state.seqStep = (state.seqStep + 1) % sc.steps.length;
+    state.seqStep = (state.seqStep + 1) % stepCount;
     renderSequences();
   }, 2200);
 }
@@ -141,6 +149,7 @@ function renderTopology() {
   });
   const el = $("topologyStage");
   if (state.topoMode === "layers") el.innerHTML = renderLayersCompact(state.atlas);
+  else if (state.topoMode === "shift") el.innerHTML = renderBeforeAfter();
   else if (state.topoMode === "svg") el.innerHTML = renderSvgTopology(state.atlas, state.capFilter);
   else el.innerHTML = renderReposCompact(state.atlas);
 }
@@ -329,6 +338,14 @@ function bindEvents() {
       return;
     }
 
+    const seqPf = t.closest("[data-seq-pf]");
+    if (seqPf) {
+      stopSeq();
+      state.seqPlatform = seqPf.dataset.seqPf;
+      renderSequences();
+      return;
+    }
+
     const seqStepEl = t.closest("[data-seq-step]");
     if (seqStepEl) {
       stopSeq();
@@ -409,9 +426,8 @@ async function boot() {
   searchIndex = buildSearchIndex();
 
   renderHero();
-  renderTree();
   renderSequences();
-  $("beforeAfterStage").innerHTML = renderBeforeAfter();
+  renderTree();
   renderTopology();
   renderExplorer();
   bindEvents();

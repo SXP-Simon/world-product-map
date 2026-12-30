@@ -154,14 +154,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---- Page & Hero ---- */
 .page {
-  max-width: 1140px;
+  max-width: 1060px;
   margin: 0 auto;
-  padding: 0 24px 68px;
+  padding: 0 28px 96px;
 }
 
 .hero {
   text-align: center;
-  padding: 50px 0 28px;
+  padding: 68px 0 42px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -171,21 +171,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg-elev);
   color: var(--fg-muted);
   font-family: var(--mono);
-  font-size: 0.75rem;
-  margin-bottom: 16px;
+  font-size: 0.74rem;
+  margin-bottom: 20px;
 }
 
 .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-size: clamp(2.1rem, 4.2vw, 3rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -194,9 +194,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .accent-txt { color: var(--accent); }
 
 .hero-sub {
-  margin: 12px 0 22px;
+  margin: 14px 0 28px;
   color: var(--fg-muted);
   font-size: 0.98rem;
+  max-width: 660px;
 }
 
 /* Official 6-platform icon dock */
@@ -287,17 +288,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---- Sections ---- */
 .section {
-  margin-top: 56px;
-  scroll-margin-top: 72px;
+  margin-top: 84px;
+  scroll-margin-top: 76px;
 }
 
 .section-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .eyebrow {
@@ -1190,84 +1191,47 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .footer-links { display: flex; gap: 16px; }
 
-/* ---- Command & Interface Tree ---- */
+/* ---- Airy Single-Focus Interface Tree ---- */
+.tree-shell {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-elev);
+  padding: 22px 24px 26px;
+}
+
 .tree-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 .tree-search {
-  flex: 0 1 320px;
-  min-width: 220px;
+  flex: 0 1 300px;
+  min-width: 210px;
   height: 36px;
   padding: 0 12px;
   border-radius: 9px;
   border: 1px solid var(--border);
-  background: var(--bg-elev);
+  background: var(--bg);
   color: var(--fg);
   font: inherit;
   font-size: 0.82rem;
 }
 
-.tree-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.tree-grid.single {
-  grid-template-columns: 1fr;
-}
-
-.tree-panel {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--bg-elev);
-  overflow: hidden;
+.tree-list {
   display: flex;
   flex-direction: column;
-}
-
-.tree-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  padding: 12px 15px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
-}
-
-.tree-root-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 600;
-  font-size: 0.86rem;
-}
-
-.tree-body {
-  padding: 10px 14px 14px;
-  max-height: 440px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.tree-grid.single .tree-body {
-  max-height: 620px;
 }
 
 .tree-branch {
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-card);
-  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 10px 14px;
 }
 
 .tree-branch > summary {
@@ -1276,9 +1240,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 3px 2px;
-  font-size: 0.82rem;
+  gap: 10px;
+  padding: 4px 2px;
+  font-size: 0.86rem;
   font-weight: 600;
   user-select: none;
 }
@@ -1288,7 +1252,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tree-folder {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--fg);
 }
 
@@ -1299,40 +1263,38 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .tree-cnt {
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--fg-subtle);
-  padding: 1px 6px;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: var(--bg);
+  background: var(--bg-card);
   border: 1px solid var(--border);
 }
 
 .tree-ul {
   list-style: none;
-  margin: 6px 0 2px 10px;
-  padding: 0 0 0 12px;
+  margin: 10px 0 4px 10px;
+  padding: 0 0 0 14px;
   border-left: 1px solid var(--border-strong);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .tree-ul.sub {
-  margin-top: 4px;
-  margin-left: 14px;
+  margin-top: 6px;
+  margin-left: 16px;
   border-left-style: dashed;
 }
 
-.tree-ul > li {
-  position: relative;
-}
+.tree-ul > li { position: relative; }
 
 .tree-ul > li::before {
   content: "";
   position: absolute;
-  left: -12px;
-  top: 13px;
-  width: 10px;
+  left: -14px;
+  top: 15px;
+  width: 11px;
   height: 1px;
   background: var(--border-strong);
 }
@@ -1342,14 +1304,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 9px;
   width: 100%;
   text-align: left;
-  padding: 5px 8px;
-  border-radius: 7px;
+  padding: 7px 10px;
+  border-radius: 8px;
   border: 0;
   background: transparent;
-  font-size: 0.78rem;
+  font-size: 0.81rem;
   color: var(--fg);
   text-decoration: none;
 }
@@ -1361,23 +1323,73 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 .tree-flags {
-  font-size: 0.71rem;
+  font-size: 0.72rem;
   color: var(--accent);
   background: var(--accent-soft);
-  padding: 1px 6px;
-  border-radius: 5px;
+  padding: 2px 7px;
+  border-radius: 6px;
 }
 
 .tree-note {
   color: var(--fg-muted);
-  font-size: 0.74rem;
+  font-size: 0.77rem;
 }
 
 .tree-empty {
-  margin: 18px 0;
+  margin: 22px 0;
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: var(--fg-muted);
+}
+
+/* ---- Platform Switcher inside Sequence Diagram ---- */
+.pf-switch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.pf-switch-label {
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+.pf-switch-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pf-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+  transition: all 140ms ease;
+}
+
+.pf-mini:hover {
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+
+.pf-mini[aria-selected="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--fg);
+  font-weight: 600;
 }
 
 /* ---- Multi-Swimlane Sequence Diagram ---- */
@@ -1385,10 +1397,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--bg-elev);
-  padding: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .seq-head {
