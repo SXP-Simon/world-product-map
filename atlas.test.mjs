@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PRODUCT_NODES, REPLAY_SCENARIOS } from "./map-views.js";
+import { SEQUENCE_SCENARIOS } from "./tree-and-sequence.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const atlas = JSON.parse(fs.readFileSync(path.join(root, "data/atlas.json"), "utf8"));
@@ -37,11 +38,21 @@ test("Atlas contracts, tools, routes, CLI, tables, and defaults are populated", 
   assert.ok(atlas.safetyDefaults.length >= 9);
 });
 
-test("Replay scenarios and product nodes reference valid atlas contracts", () => {
+test("Replay scenarios, sequence diagrams, and product nodes reference valid atlas contracts", () => {
   const contractIds = new Set(atlas.contracts.map((c) => c.id));
   for (const sc of REPLAY_SCENARIOS) {
     assert.equal(sc.steps.length, 4, sc.id);
     assert.ok(contractIds.has(sc.contractId), sc.contractId);
+  }
+  assert.ok(SEQUENCE_SCENARIOS.length >= 4);
+  for (const seq of SEQUENCE_SCENARIOS) {
+    assert.ok(seq.lanes.length >= 4, seq.id);
+    assert.ok(seq.steps.length >= 5, seq.id);
+    assert.ok(contractIds.has(seq.contractId), seq.contractId);
+    for (const st of seq.steps) {
+      assert.ok(st.from >= 0 && st.from < seq.lanes.length, `${seq.id} from`);
+      assert.ok(st.to >= 0 && st.to < seq.lanes.length, `${seq.id} to`);
+    }
   }
   for (const node of Object.values(PRODUCT_NODES)) {
     if (node.contractId) assert.ok(contractIds.has(node.contractId), node.contractId);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T14:39:19.326Z",
+  "generatedAt": "2026-12-30T08:24:51.103Z",
   "repo": {
     "name": "@penguinharness/world",
     "version": "0.1.0",
@@ -2246,6 +2246,8 @@
       "command": "penguin world status",
       "name": "status",
       "aliases": [],
+      "group": "接入与安全治理",
+      "children": [],
       "summary": "查看服务、已连接机器人与在线状态",
       "file": "src/cli/world-entry.ts",
       "line": 312
@@ -2254,6 +2256,16 @@
       "command": "penguin world ls",
       "name": "ls",
       "aliases": [],
+      "group": "历史与增量游标",
+      "children": [
+        {
+          "cmd": "ls [scopeKey]",
+          "flags": "--json",
+          "note": "列出机器人与空间；传 scopeKey 展示能力矩阵",
+          "file": "src/cli/history-cursor-cmds.ts",
+          "line": 29
+        }
+      ],
       "summary": "列出所有已绑定或已发现的外部空间",
       "file": "src/cli/world-entry.ts",
       "line": 314
@@ -2262,6 +2274,16 @@
       "command": "penguin world history",
       "name": "history",
       "aliases": [],
+      "group": "历史与增量游标",
+      "children": [
+        {
+          "cmd": "history <scopeKey>",
+          "flags": "--limit N --after-seq <n> --json",
+          "note": "拉远端/本机消息；加 --json 返回入站附件本机 localPath",
+          "file": "src/cli/history-cursor-cmds.ts",
+          "line": 118
+        }
+      ],
       "summary": "拉取指定空间的远端或本机历史（支持 --after-seq）",
       "file": "src/cli/world-entry.ts",
       "line": 316
@@ -2273,6 +2295,16 @@
         "bindings",
         "hook"
       ],
+      "group": "接入与安全治理",
+      "children": [
+        {
+          "cmd": "binding ls / set / rm",
+          "flags": "--on mention|all|off --retain-history --offline-catchup",
+          "note": "管理空间到会话的绑定、历史留存与离线策略",
+          "file": "src/cli/binding-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "管理空间到会话的绑定、触发规则与离线补拉策略",
       "file": "src/cli/world-entry.ts",
       "line": 320
@@ -2283,6 +2315,23 @@
       "aliases": [
         "cursors"
       ],
+      "group": "历史与增量游标",
+      "children": [
+        {
+          "cmd": "cursor get <consumer> <scopeKey>",
+          "flags": "--json",
+          "note": "读取上次消费水位线（默认 0）",
+          "file": "src/cli/history-cursor-cmds.ts",
+          "line": 165
+        },
+        {
+          "cmd": "cursor set <consumer> <scopeKey>",
+          "flags": "--seq <n>",
+          "note": "送达成功后再推进游标，保证幂等不漏读",
+          "file": "src/cli/history-cursor-cmds.ts",
+          "line": 165
+        }
+      ],
       "summary": "读写增量消费游标，用于幂等定时汇总",
       "file": "src/cli/world-entry.ts",
       "line": 325
@@ -2291,6 +2340,16 @@
       "command": "penguin world auth",
       "name": "auth",
       "aliases": [],
+      "group": "接入与安全治理",
+      "children": [
+        {
+          "cmd": "auth status / set / owners / claim",
+          "flags": "--prompt --group-join-policy discover_only",
+          "note": "0o600 录入密钥、测试连接与本机认主",
+          "file": "src/cli/auth-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "安全录入凭据、测试连接与认领首位主人",
       "file": "src/cli/world-entry.ts",
       "line": 327
@@ -2300,6 +2359,16 @@
       "name": "filter",
       "aliases": [
         "filters"
+      ],
+      "group": "扩展与过滤自动化",
+      "children": [
+        {
+          "cmd": "filter ls / test / revisions / rollback / sync",
+          "flags": "<name>",
+          "note": "双向过滤脚本试跑、SHA-256 快照回滚与目录同步",
+          "file": "src/cli/filter-cmds.ts",
+          "line": 1
+        }
       ],
       "summary": "管理双向过滤脚本、沙箱试跑、版本回滚与目录同步",
       "file": "src/cli/world-entry.ts",
@@ -2312,6 +2381,16 @@
         "extension",
         "extensions"
       ],
+      "group": "扩展与过滤自动化",
+      "children": [
+        {
+          "cmd": "ext ls / run / test / logs / import",
+          "flags": "<name> --json",
+          "note": "管理零凭据常驻扩展、沙箱试跑与 GitHub 导入",
+          "file": "src/cli/ext-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "管理常驻扩展（启停、试跑、日志、导入/导出）",
       "file": "src/cli/world-entry.ts",
       "line": 334
@@ -2322,6 +2401,8 @@
       "aliases": [
         "recipes"
       ],
+      "group": "接入与安全治理",
+      "children": [],
       "summary": "输出接入与多群协作配方指南",
       "file": "src/cli/world-entry.ts",
       "line": 337
@@ -2330,6 +2411,16 @@
       "command": "penguin world handover",
       "name": "handover",
       "aliases": [],
+      "group": "运行与并发控制",
+      "children": [
+        {
+          "cmd": "handover <scopeKey>",
+          "flags": "--prompt '<task>'",
+          "note": "派生隔离 Git Worktree 后台 Worker 并建立精确绑定",
+          "file": "src/cli/worker-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "将复杂任务派发至独立 Git Worktree 后台 Worker",
       "file": "src/cli/world-entry.ts",
       "line": 339
@@ -2340,6 +2431,16 @@
       "aliases": [
         "worker"
       ],
+      "group": "运行与并发控制",
+      "children": [
+        {
+          "cmd": "workers ls / stop",
+          "flags": "--json",
+          "note": "查看或终止后台 Worktree Worker",
+          "file": "src/cli/worker-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "查看或管理后台 Worker 运行状态",
       "file": "src/cli/world-entry.ts",
       "line": 342
@@ -2348,6 +2449,16 @@
       "command": "penguin world stop",
       "name": "stop",
       "aliases": [],
+      "group": "运行与并发控制",
+      "children": [
+        {
+          "cmd": "stop <scopeKey>",
+          "flags": "",
+          "note": "立即中止当前会话活跃轮次并清空排队",
+          "file": "src/cli/ops-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "中止指定空间或会话正在运行的 AI 轮次",
       "file": "src/cli/world-entry.ts",
       "line": 344
@@ -2356,6 +2467,16 @@
       "command": "penguin world relay",
       "name": "relay",
       "aliases": [],
+      "group": "运行与并发控制",
+      "children": [
+        {
+          "cmd": "relay <from> <to>",
+          "flags": "--text <msg>",
+          "note": "跨会话传递消息与上下文",
+          "file": "src/cli/ops-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "跨会话传递消息或上下文",
       "file": "src/cli/world-entry.ts",
       "line": 346
@@ -2364,6 +2485,16 @@
       "command": "penguin world ask",
       "name": "ask",
       "aliases": [],
+      "group": "运行与并发控制",
+      "children": [
+        {
+          "cmd": "ask <scopeKey>",
+          "flags": "--question <q> --options a,b",
+          "note": "向群/私聊发起 2–4 选项交互提问卡",
+          "file": "src/cli/ops-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "向指定空间发起 2–4 选项交互式提问",
       "file": "src/cli/world-entry.ts",
       "line": 348
@@ -2374,6 +2505,8 @@
       "aliases": [
         "session"
       ],
+      "group": "运行与并发控制",
+      "children": [],
       "summary": "查看与空间关联的会话列表",
       "file": "src/cli/world-entry.ts",
       "line": 351
@@ -2382,6 +2515,16 @@
       "command": "penguin world explain",
       "name": "explain",
       "aliases": [],
+      "group": "运行与并发控制",
+      "children": [
+        {
+          "cmd": "explain <scopeKey>",
+          "flags": "--json",
+          "note": "无副作用预演路由命中原因与动作可用性",
+          "file": "src/cli/ops-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "查看消息路由命中原因与近期活动链路",
       "file": "src/cli/world-entry.ts",
       "line": 353
@@ -2390,6 +2533,30 @@
       "command": "penguin world call",
       "name": "call",
       "aliases": [],
+      "group": "收发与平台动作",
+      "children": [
+        {
+          "cmd": "call send <scopeKey>",
+          "flags": "--text <msg> --image <path> --file <path> --json",
+          "note": "主动发文本/图片/本地文件（可重复传 --image / --file）",
+          "file": "src/cli/call-cmds.ts",
+          "line": 169
+        },
+        {
+          "cmd": "call reply <scopeKey>",
+          "flags": "--to <eventId> --text <msg>",
+          "note": "沿原消息 ID 引用回复",
+          "file": "src/cli/call-cmds.ts",
+          "line": 91
+        },
+        {
+          "cmd": "call <action> <scopeKey>",
+          "flags": "--args '<json>'",
+          "note": "直接调平台统一动作（github.pr.files / message.edit 等）",
+          "file": "src/cli/call-cmds.ts",
+          "line": 265
+        }
+      ],
       "summary": "直接调用平台统一动作（send / reply / github.* 等）",
       "file": "src/cli/world-entry.ts",
       "line": 355
@@ -2400,6 +2567,16 @@
       "aliases": [
         "controller"
       ],
+      "group": "接入与安全治理",
+      "children": [
+        {
+          "cmd": "controllers ls / add / rm",
+          "flags": "<account> <senderId>",
+          "note": "管理账号级授权控制人名单",
+          "file": "src/cli/security-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "管理账号级授权控制人名单",
       "file": "src/cli/world-entry.ts",
       "line": 358
@@ -2408,6 +2585,16 @@
       "command": "penguin world security",
       "name": "security",
       "aliases": [],
+      "group": "接入与安全治理",
+      "children": [
+        {
+          "cmd": "security get / set",
+          "flags": "chat_only | web_readonly | workspace_readonly",
+          "note": "调整普通群成员工具沙箱策略",
+          "file": "src/cli/security-cmds.ts",
+          "line": 1
+        }
+      ],
       "summary": "查看或调整普通群成员安全沙箱策略",
       "file": "src/cli/world-entry.ts",
       "line": 360
@@ -2417,6 +2604,16 @@
       "name": "approvals",
       "aliases": [
         "approval"
+      ],
+      "group": "接入与安全治理",
+      "children": [
+        {
+          "cmd": "approvals ls / approve / reject",
+          "flags": "<approvalId>",
+          "note": "本机终端审批 PR 合并、跨群共享或外发文件",
+          "file": "src/cli/approvals-cmds.ts",
+          "line": 1
+        }
       ],
       "summary": "查看、批准或拒绝待审批高危操作",
       "file": "src/cli/world-entry.ts",

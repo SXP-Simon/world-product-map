@@ -214,5 +214,47 @@ export function createDrawerController(atlas) {
     });
   }
 
-  return { close, open, openContract, openLayer, openTool, openProductNode, isOpen: () => !drawer.hidden };
+  function openCli(name) {
+    const c = atlas.cliCommands.find((x) => x.name === name);
+    if (!c) return;
+    const kids = c.children || [];
+    open({
+      badge: `L8 CLI · ${c.group || "命令行"}`,
+      title: c.command,
+      hash: `cli/${c.name}`,
+      html: `
+        <div class="drawer-sec">
+          <h4>用途说明</h4>
+          <p>${esc(c.summary)}</p>
+          ${c.aliases?.length ? `<p style="margin-top:6px"><strong>别名：</strong>${c.aliases.map((a) => `<code>${esc(a)}</code>`).join(" · ")}</p>` : ""}
+        </div>
+        ${
+          kids.length
+            ? `<div class="drawer-sec">
+                <h4>常用子命令与参数</h4>
+                <div class="drawer-files">
+                  ${kids
+                    .map(
+                      (k) => `<div class="drawer-file-card">
+                        <div class="drawer-file-top">
+                          <code>penguin world ${esc(k.cmd)}</code>
+                          <a href="${esc(ghLink(atlas, k.file, k.line))}" target="_blank" rel="noopener noreferrer">L${k.line} ↗</a>
+                        </div>
+                        ${k.flags ? `<div class="drawer-exports"><code>${esc(k.flags)}</code></div>` : ""}
+                        <div class="drawer-file-role">${esc(k.note)}</div>
+                      </div>`,
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
+        <div class="drawer-sec">
+          <a href="${esc(ghLink(atlas, c.file, c.line))}" target="_blank" rel="noopener noreferrer">查看 CLI 路由入口 (${esc(c.file)}#L${c.line}) ↗</a>
+        </div>
+      `,
+    });
+  }
+
+  return { close, open, openContract, openLayer, openTool, openCli, openProductNode, isOpen: () => !drawer.hidden };
 }

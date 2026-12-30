@@ -628,6 +628,117 @@ const CLI_DESC = {
   security: "查看或调整普通群成员安全沙箱策略",
   approvals: "查看、批准或拒绝待审批高危操作",
 };
+const CLI_SUBTREE = {
+  call: {
+    group: "收发与平台动作",
+    children: [
+      { cmd: "call send <scopeKey>", flags: "--text <msg> --image <path> --file <path> --json", note: "主动发文本/图片/本地文件（可重复传 --image / --file）", file: "src/cli/call-cmds.ts", line: 169 },
+      { cmd: "call reply <scopeKey>", flags: "--to <eventId> --text <msg>", note: "沿原消息 ID 引用回复", file: "src/cli/call-cmds.ts", line: 91 },
+      { cmd: "call <action> <scopeKey>", flags: "--args '<json>'", note: "直接调平台统一动作（github.pr.files / message.edit 等）", file: "src/cli/call-cmds.ts", line: 265 },
+    ],
+  },
+  history: {
+    group: "历史与增量游标",
+    children: [
+      { cmd: "history <scopeKey>", flags: "--limit N --after-seq <n> --json", note: "拉远端/本机消息；加 --json 返回入站附件本机 localPath", file: "src/cli/history-cursor-cmds.ts", line: 118 },
+    ],
+  },
+  ls: {
+    group: "历史与增量游标",
+    children: [
+      { cmd: "ls [scopeKey]", flags: "--json", note: "列出机器人与空间；传 scopeKey 展示能力矩阵", file: "src/cli/history-cursor-cmds.ts", line: 29 },
+    ],
+  },
+  cursor: {
+    group: "历史与增量游标",
+    children: [
+      { cmd: "cursor get <consumer> <scopeKey>", flags: "--json", note: "读取上次消费水位线（默认 0）", file: "src/cli/history-cursor-cmds.ts", line: 165 },
+      { cmd: "cursor set <consumer> <scopeKey>", flags: "--seq <n>", note: "送达成功后再推进游标，保证幂等不漏读", file: "src/cli/history-cursor-cmds.ts", line: 165 },
+    ],
+  },
+  auth: {
+    group: "接入与安全治理",
+    children: [
+      { cmd: "auth status / set / owners / claim", flags: "--prompt --group-join-policy discover_only", note: "0o600 录入密钥、测试连接与本机认主", file: "src/cli/auth-cmds.ts", line: 1 },
+    ],
+  },
+  binding: {
+    group: "接入与安全治理",
+    children: [
+      { cmd: "binding ls / set / rm", flags: "--on mention|all|off --retain-history --offline-catchup", note: "管理空间到会话的绑定、历史留存与离线策略", file: "src/cli/binding-cmds.ts", line: 1 },
+    ],
+  },
+  approvals: {
+    group: "接入与安全治理",
+    children: [
+      { cmd: "approvals ls / approve / reject", flags: "<approvalId>", note: "本机终端审批 PR 合并、跨群共享或外发文件", file: "src/cli/approvals-cmds.ts", line: 1 },
+    ],
+  },
+  security: {
+    group: "接入与安全治理",
+    children: [
+      { cmd: "security get / set", flags: "chat_only | web_readonly | workspace_readonly", note: "调整普通群成员工具沙箱策略", file: "src/cli/security-cmds.ts", line: 1 },
+    ],
+  },
+  controllers: {
+    group: "接入与安全治理",
+    children: [
+      { cmd: "controllers ls / add / rm", flags: "<account> <senderId>", note: "管理账号级授权控制人名单", file: "src/cli/security-cmds.ts", line: 1 },
+    ],
+  },
+  ext: {
+    group: "扩展与过滤自动化",
+    children: [
+      { cmd: "ext ls / run / test / logs / import", flags: "<name> --json", note: "管理零凭据常驻扩展、沙箱试跑与 GitHub 导入", file: "src/cli/ext-cmds.ts", line: 1 },
+    ],
+  },
+  filter: {
+    group: "扩展与过滤自动化",
+    children: [
+      { cmd: "filter ls / test / revisions / rollback / sync", flags: "<name>", note: "双向过滤脚本试跑、SHA-256 快照回滚与目录同步", file: "src/cli/filter-cmds.ts", line: 1 },
+    ],
+  },
+  handover: {
+    group: "运行与并发控制",
+    children: [
+      { cmd: "handover <scopeKey>", flags: "--prompt '<task>'", note: "派生隔离 Git Worktree 后台 Worker 并建立精确绑定", file: "src/cli/worker-cmds.ts", line: 1 },
+    ],
+  },
+  workers: {
+    group: "运行与并发控制",
+    children: [
+      { cmd: "workers ls / stop", flags: "--json", note: "查看或终止后台 Worktree Worker", file: "src/cli/worker-cmds.ts", line: 1 },
+    ],
+  },
+  stop: {
+    group: "运行与并发控制",
+    children: [
+      { cmd: "stop <scopeKey>", flags: "", note: "立即中止当前会话活跃轮次并清空排队", file: "src/cli/ops-cmds.ts", line: 1 },
+    ],
+  },
+  relay: {
+    group: "运行与并发控制",
+    children: [
+      { cmd: "relay <from> <to>", flags: "--text <msg>", note: "跨会话传递消息与上下文", file: "src/cli/ops-cmds.ts", line: 1 },
+    ],
+  },
+  ask: {
+    group: "运行与并发控制",
+    children: [
+      { cmd: "ask <scopeKey>", flags: "--question <q> --options a,b", note: "向群/私聊发起 2–4 选项交互提问卡", file: "src/cli/ops-cmds.ts", line: 1 },
+    ],
+  },
+  explain: {
+    group: "运行与并发控制",
+    children: [
+      { cmd: "explain <scopeKey>", flags: "--json", note: "无副作用预演路由命中原因与动作可用性", file: "src/cli/ops-cmds.ts", line: 1 },
+    ],
+  },
+  status: { group: "接入与安全治理", children: [] },
+  sessions: { group: "运行与并发控制", children: [] },
+  guide: { group: "接入与安全治理", children: [] },
+};
+
 const cliCommands = [];
 let pendingAliases = [];
 for (let i = 0; i < cliEntryLines.length; i++) {
@@ -644,14 +755,32 @@ for (let i = 0; i < cliEntryLines.length; i++) {
   pendingAliases = [];
   const primary = allNames.find((n) => CLI_DESC[n]) || allNames[0];
   const aliases = allNames.filter((n) => n !== primary);
+  const sub = CLI_SUBTREE[primary] || { group: "其他命令", children: [] };
   cliCommands.push({
     command: `penguin world ${primary}`,
     name: primary,
     aliases,
+    group: sub.group,
+    children: sub.children,
     summary: CLI_DESC[primary] || "World CLI 子命令",
     file: cliEntryRel,
     line: i + 1,
   });
+}
+
+// Verify critical media/file pipeline files exist in repo
+for (const mf of [
+  "src/transports/qq/qq-gateway.ts",
+  "src/transports/qq/qq-transport.ts",
+  "src/engine/inbound-envelope.ts",
+  "src/engine/delivery-checked.ts",
+  "src/cli/call-cmds.ts",
+  "src/cli/history-cursor-cmds.ts",
+  "src/cli/formatters.ts",
+]) {
+  if (!fs.existsSync(path.join(repoRoot, mf))) {
+    fail(`Missing media pipeline file: ${mf}`);
+  }
 }
 
 // ---------------------------------------------------------------------------

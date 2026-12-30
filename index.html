@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>World Map · 让 Penguin 安全接入 6 大平台</title>
-  <meta name="description" content="@penguinharness/world 可视化能力图解与源码提取接口地图。" />
+  <title>World Map · CLI/接口树与多平台动作序列</title>
+  <meta name="description" content="@penguinharness/world 源码自动提取接口树、QQ 文件/图片双向收发动作序列图与 L0-L8 分层地图。" />
   <link rel="icon" type="image/svg+xml" href="./penguin-logo.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -18,10 +18,11 @@
       </a>
 
       <nav class="topnav" aria-label="页面导航">
+        <a href="#interface-tree">接口树状图</a>
+        <a href="#sequences">动作序列</a>
         <a href="#why">定位对比</a>
-        <a href="#replay">能力演练</a>
-        <a href="#topology">架构拓扑</a>
-        <a href="#reference">接口清单</a>
+        <a href="#topology">架构分层</a>
+        <a href="#reference">平台与账本</a>
       </nav>
 
       <div class="top-actions">
@@ -40,21 +41,21 @@
   </header>
 
   <main id="top" class="page">
-    <!-- Hero: Value first + 6 official platform icons + Search / Copy for Agent -->
+    <!-- Hero -->
     <section class="hero">
       <div class="hero-kicker">
         <span class="dot-live"></span>
         <span id="heroMeta">正在加载源码数据…</span>
       </div>
       <h1>让 Penguin 安全接入 <span class="accent-txt">6 大平台</span></h1>
-      <p class="hero-sub">群聊协作 · 手机审 PR · 扩展 0-Token 秒回 · 守住本机权限</p>
+      <p class="hero-sub">先看全部 CLI 与接口树，再按真实场景走一遍动作序列（含 QQ 文件 / 图片双向收发）</p>
 
       <div class="platform-dock" id="platformDock" aria-label="已接入平台"></div>
 
       <div class="hero-bar">
         <button type="button" class="search-trigger" id="openSearchHero">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>搜接口、world_* 工具、CLI、路由或表名…</span>
+          <span>搜 CLI（call send / history）、world_* 工具、HTTP 路由或 TS 接口…</span>
           <kbd>Ctrl K</kbd>
         </button>
         <button type="button" class="btn-agent" id="copyForAgent">
@@ -64,7 +65,31 @@
       </div>
     </section>
 
-    <!-- Section 1: Paradigm Shift Contrast (respectful architectural comparison, inspired by Penguin Harness OS) -->
+    <!-- Section 1: Interactive CLI & Interface Tree -->
+    <section id="interface-tree" class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">COMMAND &amp; INTERFACE TREE</span>
+          <h2>全部 CLI 命令、Agent 工具与接口树状图</h2>
+        </div>
+        <div id="statPills" class="stat-pills"></div>
+      </div>
+      <div id="treeStage"></div>
+    </section>
+
+    <!-- Section 2: Multi-Swimlane Action Sequence Diagrams -->
+    <section id="sequences" class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">ACTION SEQUENCES</span>
+          <h2>核心场景动作序列（含 QQ 文件 / 图片双向收发）</h2>
+        </div>
+        <div class="pill-row compact" id="seqTabs" role="tablist"></div>
+      </div>
+      <div id="seqStage"></div>
+    </section>
+
+    <!-- Section 3: Respectful Paradigm Shift Contrast -->
     <section id="why" class="section">
       <div class="section-head">
         <div>
@@ -75,50 +100,35 @@
       <div id="beforeAfterStage"></div>
     </section>
 
-    <!-- Section 2: Interactive 4-Step State-Machine Replay (inspired by Penguin Blog chatbot-rsi Fig 2) -->
-    <section id="replay" class="section">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">LIVE WALKTHROUGH</span>
-          <h2>点一下看真实链路怎么跑</h2>
-        </div>
-        <div class="pill-row compact" id="replayTabs" role="tablist"></div>
-      </div>
-      <div id="replayStage"></div>
-    </section>
-
-    <!-- Section 3: Visual SVG Topology + L0-L8 Stack + 3 Repos (inspired by Super-agent Fig 1) -->
+    <!-- Section 4: L0-L8 Layer Stack + Core Topology + 3 Repos -->
     <section id="topology" class="section">
       <div class="section-head">
         <div>
-          <span class="eyebrow">ARCHITECTURE</span>
-          <h2>架构拓扑与代码分层</h2>
+          <span class="eyebrow">LAYERS &amp; TOPOLOGY</span>
+          <h2>代码分层与核心拓扑</h2>
         </div>
         <div class="seg-switch" role="tablist" aria-label="架构视图">
-          <button type="button" role="tab" data-topo-mode="svg" aria-selected="true">核心拓扑</button>
-          <button type="button" role="tab" data-topo-mode="layers" aria-selected="false">L0–L8 代码</button>
+          <button type="button" role="tab" data-topo-mode="layers" aria-selected="true">L0–L8 分层</button>
+          <button type="button" role="tab" data-topo-mode="svg" aria-selected="false">模块拓扑</button>
           <button type="button" role="tab" data-topo-mode="repos" aria-selected="false">三仓边界</button>
         </div>
       </div>
       <div id="topologyStage" class="stage-card"></div>
     </section>
 
-    <!-- Section 4: Platform Matrix + Compact Code-Derived Reference (Click row -> Drawer) -->
+    <!-- Section 5: 6-Platform Matrix & Code-Derived Ledger -->
     <section id="reference" class="section">
       <div class="section-head">
         <div>
-          <span class="eyebrow">CODE-DERIVED LEDGER</span>
-          <h2>平台能力与底层接口速查</h2>
+          <span class="eyebrow">CAPABILITIES &amp; LEDGER</span>
+          <h2>6 平台能力红绿灯与底层账本</h2>
         </div>
-        <div id="statPills" class="stat-pills"></div>
       </div>
 
       <div class="explorer-shell">
         <div class="explorer-tabs" id="explorerTabs" role="tablist">
           <button type="button" role="tab" data-exp-tab="platforms" aria-selected="true">6 平台能力</button>
-          <button type="button" role="tab" data-exp-tab="contracts" aria-selected="false">核心接口 (7)</button>
-          <button type="button" role="tab" data-exp-tab="tools" aria-selected="false">Agent 工具 (19)</button>
-          <button type="button" role="tab" data-exp-tab="api" aria-selected="false">HTTP &amp; CLI</button>
+          <button type="button" role="tab" data-exp-tab="contracts" aria-selected="false">核心 TS 契约 (7)</button>
           <button type="button" role="tab" data-exp-tab="storage" aria-selected="false">SQLite &amp; 磁盘</button>
           <button type="button" role="tab" data-exp-tab="defaults" aria-selected="false">安全默认值 (9)</button>
         </div>
@@ -155,7 +165,7 @@
   <dialog class="cmd-modal" id="cmdModal" aria-label="全局搜索">
     <div class="cmd-head">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="cmdInput" type="search" placeholder="搜索 WorldHostRunner、world_send_message、approvals、L4…" autocomplete="off" />
+      <input id="cmdInput" type="search" placeholder="搜索 call send、history、world_send_message、approvals、L4…" autocomplete="off" />
       <kbd>ESC</kbd>
     </div>
     <div id="cmdResults" class="cmd-results"></div>

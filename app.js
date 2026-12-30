@@ -1,32 +1,37 @@
 /**
- * World Map — Visual, icon-first, code-derived interactive map.
+ * World Map — Interactive CLI/Interface Tree + Multi-Swimlane Sequence Diagrams + Code-derived Atlas.
  */
 import { glyph, platformIconSvg } from "./brand-icons.js";
 import { createDrawerController, esc, ghLink } from "./drawer.js";
 import {
   PRODUCT_NODES,
-  REPLAY_SCENARIOS,
   renderBeforeAfter,
   renderExplorerTab,
   renderLayersCompact,
-  renderReplayStage,
   renderReposCompact,
   renderSvgTopology,
 } from "./map-views.js";
+import {
+  SEQUENCE_SCENARIOS,
+  renderInterfaceTree,
+  renderSequenceDiagram,
+} from "./tree-and-sequence.js";
 
-const themeKey = "world-map-theme-v3";
+const themeKey = "world-map-theme-v4";
 const $ = (id) => document.getElementById(id);
 
 const state = {
   atlas: null,
   agentMd: "",
-  replayId: REPLAY_SCENARIOS[0].id,
-  replayStep: 0,
-  replayPlaying: false,
-  replayTimer: null,
-  topoMode: "svg", // svg | layers | repos
+  treeMode: "all", // all | cli | tools | http | ports
+  treeQuery: "",
+  seqId: SEQUENCE_SCENARIOS[0].id,
+  seqStep: 0,
+  seqPlaying: false,
+  seqTimer: null,
+  topoMode: "layers", // layers | svg | repos
   capFilter: "all",
-  expTab: "platforms", // platforms | contracts | tools | api | storage | defaults
+  expTab: "platforms", // platforms | contracts | storage | defaults
   expQuery: "",
   drawer: null,
 };
@@ -70,73 +75,26 @@ function renderHero() {
       </button>`,
     )
     .join("");
-}
 
-function renderReplay() {
-  $("replayTabs").innerHTML = REPLAY_SCENARIOS.map(
-    (s) => `<button type="button" role="tab" class="pill" data-replay-id="${esc(s.id)}" aria-selected="${s.id === state.replayId}">
-      ${glyph(s.icon, 13)}<span>${esc(s.tab)}</span>
-    </button>`,
-  ).join("");
-  $("replayStage").innerHTML = renderReplayStage(state.atlas, state.replayId, state.replayStep, state.replayPlaying);
-}
-
-function stopReplay() {
-  state.replayPlaying = false;
-  if (state.replayTimer) {
-    clearInterval(state.replayTimer);
-    state.replayTimer = null;
-  }
-}
-
-function toggleReplay() {
-  if (state.replayPlaying) {
-    stopReplay();
-    renderReplay();
-    return;
-  }
-  state.replayPlaying = true;
-  renderReplay();
-  state.replayTimer = setInterval(() => {
-    state.replayStep = (state.replayStep + 1) % 4;
-    renderReplay();
-  }, 1900);
-}
-
-function renderTopology() {
-  document.querySelectorAll("[data-topo-mode]").forEach((btn) => {
-    btn.setAttribute("aria-selected", String(btn.dataset.topoMode === state.topoMode));
-  });
-  const el = $("topologyStage");
-  if (state.topoMode === "svg") el.innerHTML = renderSvgTopology(state.atlas, state.capFilter);
-  else if (state.topoMode === "layers") el.innerHTML = renderLayersCompact(state.atlas);
-  else el.innerHTML = renderReposCompact(state.atlas);
-}
-
-function renderStatsAndExplorer() {
-  const s = state.atlas.stats;
   $("statPills").innerHTML = [
-    `<strong>${s.srcFiles}</strong> 文件`,
-    `<strong>${Math.round(s.srcLoc / 1000)}k</strong> LOC`,
-    `<strong>${s.agentTools}</strong> 工具`,
-    `<strong>${s.httpRoutes}</strong> 路由`,
-    `<strong>${s.sqliteTables}</strong> 表 · <strong>${s.testFiles}</strong> 测试`,
+    `<strong>${stats.cliCommands}</strong> CLI`,
+    `<strong>${stats.agentTools}</strong> 工具`,
+    `<strong>${stats.httpRoutes}</strong> HTTP`,
+    `<strong>${stats.sqliteTables}</strong> 表 · <strong>${stats.testFiles}</strong> 测试`,
   ]
     .map((h) => `<span class="stat-pill">${h}</span>`)
     .join("");
+}
 
-  document.querySelectorAll("[data-exp-tab]").forEach((btn) => {
-    btn.setAttribute("aria-selected", String(btn.dataset.expTab === state.expTab));
-  });
-  $("explorerBody").innerHTML = renderExplorerTab(state.atlas, state.expTab, state.expQuery);
-
-  const input = $("expFilterInput");
+function renderTree() {
+  $("treeStage").innerHTML = renderInterfaceTree(state.atlas, state.treeMode, state.treeQuery);
+  const input = $("treeFilterInput");
   if (input) {
     input.addEventListener("input", (e) => {
-      state.expQuery = e.target.value;
+      state.treeQuery = e.target.value;
       const pos = e.target.selectionStart;
-      renderStatsAndExplorer();
-      const next = $("expFilterInput");
+      renderTree();
+      const next = $("treeFilterInput");
       if (next) {
         next.focus();
         next.setSelectionRange(pos, pos);
@@ -145,31 +103,70 @@ function renderStatsAndExplorer() {
   }
 }
 
+function renderSequences() {
+  $("seqTabs").innerHTML = SEQUENCE_SCENARIOS.map(
+    (s) => `<button type="button" role="tab" class="pill" data-seq-id="${esc(s.id)}" aria-selected="${s.id === state.seqId}">
+      ${glyph(s.icon, 13)}<span>${esc(s.tab)}</span>
+    </button>`,
+  ).join("");
+  $("seqStage").innerHTML = renderSequenceDiagram(state.atlas, state.seqId, state.seqStep, state.seqPlaying);
+}
+
+function stopSeq() {
+  state.seqPlaying = false;
+  if (state.seqTimer) {
+    clearInterval(state.seqTimer);
+    state.seqTimer = null;
+  }
+}
+
+function toggleSeq() {
+  if (state.seqPlaying) {
+    stopSeq();
+    renderSequences();
+    return;
+  }
+  const sc = SEQUENCE_SCENARIOS.find((s) => s.id === state.seqId) || SEQUENCE_SCENARIOS[0];
+  state.seqPlaying = true;
+  renderSequences();
+  state.seqTimer = setInterval(() => {
+    state.seqStep = (state.seqStep + 1) % sc.steps.length;
+    renderSequences();
+  }, 2200);
+}
+
+function renderTopology() {
+  document.querySelectorAll("[data-topo-mode]").forEach((btn) => {
+    btn.setAttribute("aria-selected", String(btn.dataset.topoMode === state.topoMode));
+  });
+  const el = $("topologyStage");
+  if (state.topoMode === "layers") el.innerHTML = renderLayersCompact(state.atlas);
+  else if (state.topoMode === "svg") el.innerHTML = renderSvgTopology(state.atlas, state.capFilter);
+  else el.innerHTML = renderReposCompact(state.atlas);
+}
+
+function renderExplorer() {
+  document.querySelectorAll("[data-exp-tab]").forEach((btn) => {
+    btn.setAttribute("aria-selected", String(btn.dataset.expTab === state.expTab));
+  });
+  $("explorerBody").innerHTML = renderExplorerTab(state.atlas, state.expTab, state.expQuery);
+}
+
 // ---- Ctrl+K Global Search ----
 let searchIndex = [];
 function buildSearchIndex() {
   const items = [];
+  for (const c of state.atlas.cliCommands) {
+    items.push({ kind: "CLI", title: c.command, sub: c.summary, action: () => state.drawer.openCli(c.name) });
+  }
+  for (const t of state.atlas.agentTools) {
+    items.push({ kind: "工具", title: t.name, sub: `${t.quadrant} · ${t.description}`, action: () => state.drawer.openTool(t.name) });
+  }
   for (const c of state.atlas.contracts) {
     items.push({ kind: "契约", title: c.short, sub: `${c.layer} · ${c.plain}`, action: () => state.drawer.openContract(c.id) });
   }
   for (const l of state.atlas.layers) {
     items.push({ kind: "层级", title: `${l.id} src/${l.dir}/`, sub: `${l.fileCount} 文件 · ${l.loc} LOC`, action: () => state.drawer.openLayer(l.id) });
-  }
-  for (const t of state.atlas.agentTools) {
-    items.push({ kind: "工具", title: t.name, sub: `${t.quadrant} · ${t.description}`, action: () => state.drawer.openTool(t.name) });
-  }
-  for (const c of state.atlas.cliCommands) {
-    items.push({
-      kind: "CLI",
-      title: c.command,
-      sub: c.summary,
-      action: () => {
-        state.expTab = "api";
-        state.expQuery = c.name;
-        renderStatsAndExplorer();
-        $("reference").scrollIntoView({ behavior: "smooth" });
-      },
-    });
   }
   for (const r of state.atlas.httpRoutes) {
     items.push({
@@ -177,10 +174,10 @@ function buildSearchIndex() {
       title: `${r.method} ${r.path}`,
       sub: `${r.group} · ${r.file}:${r.line}`,
       action: () => {
-        state.expTab = "api";
-        state.expQuery = r.path;
-        renderStatsAndExplorer();
-        $("reference").scrollIntoView({ behavior: "smooth" });
+        state.treeMode = "http";
+        state.treeQuery = r.path.replace(/^\/api\/world/, "");
+        renderTree();
+        $("interface-tree").scrollIntoView({ behavior: "smooth" });
       },
     });
   }
@@ -191,7 +188,7 @@ function buildSearchIndex() {
       sub: tb.purpose,
       action: () => {
         state.expTab = "storage";
-        renderStatsAndExplorer();
+        renderExplorer();
         $("reference").scrollIntoView({ behavior: "smooth" });
       },
     });
@@ -242,10 +239,7 @@ function openPlatformDrawer(pid) {
     title: p.label,
     hash: `platform/${p.id}`,
     html: `
-      <div class="drawer-sec">
-        <h4>接入一句话说明</h4>
-        <p>${esc(p.tagline || "通过 WorldPlatformTransport 统一接入。")}</p>
-      </div>
+      <div class="drawer-sec"><h4>接入说明</h4><p>${esc(p.tagline || "通过 WorldPlatformTransport 统一接入。")}</p></div>
       <div class="drawer-sec">
         <h4>真实能力边界</h4>
         <div class="drawer-files">
@@ -255,9 +249,7 @@ function openPlatformDrawer(pid) {
           <div class="drawer-file-row"><span>原生按钮 / 话题</span><strong>${p.nativeButtons ? "按钮 ✓" : "文本指令"} · ${p.threads ? "话题 ✓" : "单群流"}</strong></div>
         </div>
       </div>
-      <div class="drawer-sec">
-        <a href="${esc(ghLink(state.atlas, p.file))}" target="_blank" rel="noopener noreferrer">查看 L3 能力清单源码 (${esc(p.file)}) ↗</a>
-      </div>
+      <div class="drawer-sec"><a href="${esc(ghLink(state.atlas, p.file))}" target="_blank" rel="noopener noreferrer">查看 L3 能力清单源码 (${esc(p.file)}) ↗</a></div>
     `,
   });
 }
@@ -321,24 +313,31 @@ function bindEvents() {
     const pfBtn = t.closest("[data-open-platform]");
     if (pfBtn) return openPlatformDrawer(pfBtn.dataset.openPlatform);
 
-    const replayTab = t.closest("[data-replay-id]");
-    if (replayTab) {
-      stopReplay();
-      state.replayId = replayTab.dataset.replayId;
-      state.replayStep = 0;
-      renderReplay();
+    const treeBtn = t.closest("[data-tree-mode]");
+    if (treeBtn) {
+      state.treeMode = treeBtn.dataset.treeMode;
+      renderTree();
       return;
     }
 
-    const stepBtn = t.closest("[data-replay-step]");
-    if (stepBtn) {
-      stopReplay();
-      state.replayStep = Number(stepBtn.dataset.replayStep);
-      renderReplay();
+    const seqTab = t.closest("[data-seq-id]");
+    if (seqTab) {
+      stopSeq();
+      state.seqId = seqTab.dataset.seqId;
+      state.seqStep = 0;
+      renderSequences();
       return;
     }
 
-    if (t.closest("#replayPlayBtn")) return toggleReplay();
+    const seqStepEl = t.closest("[data-seq-step]");
+    if (seqStepEl) {
+      stopSeq();
+      state.seqStep = Number(seqStepEl.dataset.seqStep);
+      renderSequences();
+      return;
+    }
+
+    if (t.closest("#seqPlayBtn")) return toggleSeq();
 
     const topoBtn = t.closest("[data-topo-mode]");
     if (topoBtn) {
@@ -358,7 +357,7 @@ function bindEvents() {
     if (expBtn) {
       state.expTab = expBtn.dataset.expTab;
       state.expQuery = "";
-      renderStatsAndExplorer();
+      renderExplorer();
       return;
     }
 
@@ -378,6 +377,9 @@ function bindEvents() {
     const toolBtn = t.closest("[data-open-tool]");
     if (toolBtn) return state.drawer.openTool(toolBtn.dataset.openTool);
 
+    const cliBtn = t.closest("[data-open-cli]");
+    if (cliBtn) return state.drawer.openCli(cliBtn.dataset.openCli);
+
     const defBtn = t.closest("[data-open-default]");
     if (defBtn) return openDefaultDrawer(defBtn.dataset.openDefault);
   });
@@ -393,6 +395,7 @@ function handleInitialDeepLink() {
     renderTopology();
     state.drawer.openLayer(id);
   } else if (kind === "tool") state.drawer.openTool(id);
+  else if (kind === "cli") state.drawer.openCli(id);
   else if (kind === "platform") openPlatformDrawer(id);
   else if (kind === "default") openDefaultDrawer(id);
   else if (kind === "node" && PRODUCT_NODES[id]) state.drawer.openProductNode(PRODUCT_NODES[id]);
@@ -406,10 +409,11 @@ async function boot() {
   searchIndex = buildSearchIndex();
 
   renderHero();
+  renderTree();
+  renderSequences();
   $("beforeAfterStage").innerHTML = renderBeforeAfter();
-  renderReplay();
   renderTopology();
-  renderStatsAndExplorer();
+  renderExplorer();
   bindEvents();
   handleInitialDeepLink();
 }
