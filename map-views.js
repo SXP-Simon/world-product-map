@@ -147,10 +147,10 @@ export function renderBeforeAfter() {
     { ico: "box", tag: "扩展与迁移", title: "逻辑与宿主强绑定", sub: "脚本、历史与审批耦合，跨框架复用难" },
   ];
   const world = [
-    { node: "platforms", ico: "layers", title: "统一寻址与四象限收发", sub: "Scope / Origin 统一 6 平台 · 能力差异显式声明", badge: "L0–L3" },
-    { node: "guard", ico: "shield", title: "三级信任 + 工具级守卫", sub: "同群区分主人与群友权限 · 高危动作私聊审批", badge: "HostToolGuard" },
-    { node: "queue", ico: "zap", title: "Steer 软打断 + 隔离 Worktree", sub: "运行中实时补要求 · 复杂 PR 独立工作树并发", badge: "L4 调度" },
-    { node: "extensions", ico: "box", title: "零凭据扩展 + 9 窄端口解耦", sub: "确定性规则 0-Token 秒回 · 0 侵入对接宿主", badge: "ifaces.json" },
+    { node: "platforms", ico: "layers", title: "一套方式管 6 个平台", sub: "统一收发消息与文件，平台差异自动翻译", badge: "统一适配" },
+    { node: "guard", ico: "shield", title: "群内分层权限 + 私聊审批", sub: "主人与普通群友权限分离，高危操作需你拍板", badge: "权限分层" },
+    { node: "queue", ico: "zap", title: "中途可插话 · PR 独立目录并发", sub: "干活途中可补要求，多 PR 各自在独立目录推进", badge: "可插话并发" },
+    { node: "extensions", ico: "box", title: "轻量扩展沙箱 + 零侵入对接", sub: "固定规则秒回不费模型，不改宿主源码即可复用", badge: "解耦扩展" },
   ];
 
   return `<div class="ba-grid">
@@ -392,20 +392,20 @@ export function renderLayersCompact(atlas) {
     { label: "共享契约", sub: "L0", ids: ["L0"] },
   ];
   const shortTag = {
-    L8: "命令行入口",
+    L8: "终端命令行",
     L7: "远程控制面板",
-    L6: "HTTP API & 插件装配",
-    L5: "19 工具 & 权限守卫",
-    L4: "队列 · steer · 扩展沙箱",
-    L3: "能力清单 & 诊断",
-    L2: "6 平台协议翻译",
-    L1: "SQLite 21 表 & 0o600 库",
-    L0: "词汇表 & 宿主窄端口",
+    L6: "HTTP 服务与插件接入",
+    L5: "AI 工具与权限拦截",
+    L4: "调度、中途插话与群扩展",
+    L3: "平台能力清单与排障",
+    L2: "6 个平台的协议翻译",
+    L1: "本地消息历史与密钥保存",
+    L0: "共享类型与宿主端口",
   };
   return `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:0.8rem;color:var(--fg-muted);flex-wrap:wrap;gap:8px">
-      <span>严格自上而下调用，静态扫描 <strong>${atlas.stats.cycles} 循环依赖</strong>（点任意层看核心模块与导出符号）</span>
-      <span>总计 ${atlas.stats.srcFiles} 文件 · ${atlas.stats.srcLoc.toLocaleString()} LOC</span>
+      <span>上层调用下层，无循环依赖（点任意一层查看关键文件与导出接口）</span>
+      <span>${atlas.stats.srcFiles} 个源码文件 · ${atlas.stats.srcLoc.toLocaleString()} 行</span>
     </div>
     <div class="tier-stack">
       ${tiers
@@ -460,22 +460,23 @@ export function renderExplorerTab(atlas, tab, query) {
   if (tab === "platforms") {
     const mark = (v) =>
       v ? `<span class="dot-ok" title="支持">${glyph("check", 16)}</span>` : `<span class="dot-no" title="不支持">${glyph("minus", 14)}</span>`;
+    const fmtWin = (w) => (w.includes("5") ? "5 分钟" : w.includes("10") ? "10 分钟" : "不限");
     return `<div class="data-table-wrap">
       <table class="data-table">
-        <thead><tr><th>平台</th><th>被动回复窗</th><th>远端历史</th><th>撤回感知</th><th>编辑感知</th><th>原生按钮</th><th>话题/线程</th><th>主动推送</th><th>清单</th></tr></thead>
+        <thead><tr><th>平台</th><th>回复时效</th><th>拉取历史</th><th>感知撤回</th><th>感知编辑</th><th>交互按钮</th><th>话题/线程</th><th>主动发消息</th><th>清单</th></tr></thead>
         <tbody>
           ${atlas.platforms
             .map(
               (p) => `<tr>
                 <td><span class="pf-cell">${platformIconSvg(p.id, 18)}<span>${esc(p.label)}</span></span></td>
-                <td><span class="badge ${p.passiveWindow.includes("分钟") ? "warn" : "ok"}">${esc(p.passiveWindow)}</span></td>
+                <td><span class="badge ${p.passiveWindow.includes("分钟") ? "warn" : "ok"}">${esc(fmtWin(p.passiveWindow))}</span></td>
                 <td>${mark(p.remoteHistory)}</td>
                 <td>${mark(p.messageRecall)}</td>
                 <td>${mark(p.messageEdit)}</td>
                 <td>${mark(p.nativeButtons)}</td>
                 <td>${mark(p.threads)}</td>
                 <td>${mark(p.proactiveSend)}</td>
-                <td><a href="${esc(ghLink(atlas, p.file))}" target="_blank" rel="noopener noreferrer">源码 ↗</a></td>
+                <td><a href="${esc(ghLink(atlas, p.file))}" target="_blank" rel="noopener noreferrer">查看 ↗</a></td>
               </tr>`,
             )
             .join("")}
@@ -602,16 +603,26 @@ export function renderExplorerTab(atlas, tab, query) {
   }
 
   // defaults
+  const plainDefaultTitle = {
+    "untrusted-chat-only": "普通群友默认只能聊天，不能操作你电脑上的文件",
+    "vault-0600": "机器人密钥单独加密保存，AI 与扩展永远拿不到",
+    "pr-merge-approval": "合并 PR、跨群发数据、发本地文件必须由主人私聊确认",
+    "discover-only": "机器人进新群默认保持安静，不会主动插嘴",
+    "sync-desktop-false": "你在电脑端和 AI 的对话默认不会发到外部群",
+    "offline-skip": "重启后默认跳过离线期间的旧消息，避免连环刷屏",
+    "outbound-fail-closed": "敏感词/脱敏脚本报错时宁可拦下，也不把原文发出去",
+    "heartbeat-45s": "任务耗时较长时轻轻提醒 AI 自己报进度，不发固定话术",
+    "qq-proactive-fallback": "QQ 超过 5 分钟回复窗后自动改用主动发送，防止丢回复",
+  };
   return `<div class="data-table-wrap">
     <table class="data-table">
-      <thead><tr><th>风险类</th><th>默认保护行为</th><th>代码默认值</th><th>源码行</th></tr></thead>
+      <thead><tr><th>保护方向</th><th>默认行为（点击查看原因与改法）</th><th>源码位置</th></tr></thead>
       <tbody>
         ${atlas.safetyDefaults
           .map(
             (d) => `<tr class="clickable" data-open-default="${esc(d.id)}">
               <td><span class="badge ${d.tone === "danger" ? "danger" : d.tone === "attention" ? "warn" : "info"}">${esc(d.risk)}</span></td>
-              <td><strong>${esc(d.title.split("（")[0])}</strong></td>
-              <td><code>${esc(d.defaultValue)}</code></td>
+              <td><strong>${esc(plainDefaultTitle[d.id] || d.title)}</strong></td>
               <td><a href="${esc(ghLink(atlas, d.file, d.line))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${esc(d.file.split("/").pop())}:${d.line} ↗</a></td>
             </tr>`,
           )

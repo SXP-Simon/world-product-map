@@ -30,7 +30,7 @@ const state = {
   seqStep: 0,
   seqPlaying: false,
   seqTimer: null,
-  topoMode: "layers", // layers | shift | svg | repos
+  topoMode: "shift", // shift | layers | svg | repos
   capFilter: "all",
   expTab: "platforms", // platforms | contracts | storage | defaults
   expQuery: "",
@@ -65,23 +65,21 @@ function renderHero() {
   $("repoCommit").textContent = repo.commitShort;
   $("repoLink").href = repo.url;
   $("footerRepo").href = repo.url;
-  $("heroMeta").textContent = `源码实时提取 · ${repo.commitShort} · ${stats.srcFiles} 文件 · ${stats.cycles} 循环依赖`;
+  $("heroMeta").textContent = `Penguin World · 6 平台协作插件`;
 
   $("platformDock").innerHTML = platforms
     .map(
       (p) => `<button type="button" class="pf-chip" data-open-platform="${esc(p.id)}">
         ${platformIconSvg(p.id, 18)}
         <span>${esc(p.label.split(" ")[0])}</span>
-        <small>${esc(p.passiveWindow)}</small>
       </button>`,
     )
     .join("");
 
   $("statPills").innerHTML = [
-    `<strong>${stats.cliCommands}</strong> CLI`,
-    `<strong>${stats.agentTools}</strong> 工具`,
-    `<strong>${stats.httpRoutes}</strong> HTTP`,
-    `<strong>${stats.sqliteTables}</strong> 表 · <strong>${stats.testFiles}</strong> 测试`,
+    `<strong>${stats.cliCommands}</strong> 条命令`,
+    `<strong>${stats.agentTools}</strong> 个工具`,
+    `<strong>${stats.httpRoutes}</strong> 条接口`,
   ]
     .map((h) => `<span class="stat-pill">${h}</span>`)
     .join("");

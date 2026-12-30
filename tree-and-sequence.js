@@ -1,243 +1,240 @@
 /**
- * Cross-Platform Multi-Swimlane Sequence Diagrams + Airy Single-Focus Command & Interface Tree.
+ * Plain-language Cross-Platform Action Sequences + Single-Focus Command & Interface Tree.
  *
- * Key visual insight:
- * Flipping the platform selector (QQ / Feishu / Discord / Telegram / WeChat / GitHub) swaps ONLY
- * the left L2 transport lane while L4 Engine, Harness/Agent, and CLI remain 100% identical—
- * proving platform-agnostic architecture visually rather than with paragraphs of prose.
+ * Writing rule:
+ * - Surface labels speak human scenarios (what happens & why), never unexplained internal acronyms.
+ * - Concrete commands, function names, and exact source line links live cleanly in the step
+ *   inspector code box and the slide-over technical drawer.
  */
 import { glyph, platformIconSvg } from "./brand-icons.js";
 import { esc, ghLink } from "./drawer.js";
 
 // ---------------------------------------------------------------------------
-// 1. Platform-Specific L2 Profiles (all anchored to real source files & lines)
+// 1. Platform-Specific Adapter Profiles (plain surface copy + exact code links)
 // ---------------------------------------------------------------------------
 export const PLATFORM_L2_PROFILES = {
   qq: {
     id: "qq",
     label: "QQ",
     lane0: "QQ 群 / 私聊",
-    lane1: "L2 QQ 传输",
-    inTrigger: "发图片 / 文件 (URL)",
-    inTriggerSub: "Gateway 入站帧",
+    lane1: "QQ 适配层",
+    inTrigger: "用户发图片或文件",
+    inTriggerSub: "收到群聊 / 私聊附件",
     inTriggerFile: "src/transports/qq/qq-gateway.ts",
     inTriggerLine: 381,
-    inDownload: "downloadAttachment() 落盘",
-    inDownloadSub: "60s 下载 → mediaStagingDir",
-    inDownloadCode: "qq-transport.ts:508 → fetch(url) → localPath 写入 SQLite",
+    inDownload: "下载保存到本机目录",
+    inDownloadSub: "记录本机路径供后续使用",
+    inDownloadCode: "qq-transport.ts:508 → downloadAttachment() → 落盘并写入 localPath",
     inDownloadFile: "src/transports/qq/qq-transport.ts",
     inDownloadLine: 508,
-    outUpload: "sendChecked → POST /files",
-    outUploadSub: "base64 上传换 file_info",
-    outUploadCode: "POST /v2/groups/:id/files { file_type: 1|3|4, file_data: base64, srv_send_msg: false }",
+    outUpload: "安全复核并上传文件",
+    outUploadSub: "转为 QQ 媒体资源凭证",
+    outUploadCode: "POST /v2/groups/:id/files { file_type: 1|3|4, file_data: base64 }",
     outUploadFile: "src/transports/qq/qq-transport.ts",
     outUploadLine: 566,
-    outSend: "POST /messages (msg_type:7)",
-    outSendSub: "5m 原路 · 超窗降级主动 · 记 ID",
-    outSendCode: "POST /v2/groups/:id/messages { msg_type: 7, media: { file_info }, msg_id? }",
+    outSend: "发回原群并记下消息 ID",
+    outSendSub: "超时自动切换为主动发送",
+    outSendCode: "POST /v2/groups/:id/messages { msg_type: 7, media: { file_info } }",
     outSendFile: "src/transports/qq/qq-transport.ts",
     outSendLine: 597,
-    chatIn: "群内 @机器人 提问",
-    chatInSub: "清洗 <@OPENID> 与表情标签",
+    chatIn: "群里 @机器人 提问",
+    chatInSub: "自动清理表情与 @ 编号",
     chatInFile: "src/engine/normalizers/qq.ts",
     chatInLine: 1,
-    chatOut: "原路回复或超 5m 降级主动发",
-    chatOutSub: "剥离过期 msg_id 防蒸发",
-    chatGap: "QQ 被动回复窗 5 分钟（超窗已自动降级主动发，受平台主动配额制约）；通用文件 file_type:4 受群白名单限制。",
+    chatOut: "把结果发回 QQ 群",
+    chatOutSub: "超时自动降级主动发，不丢回复",
+    note: "QQ 原路回复有 5 分钟时效，超时后会自动切换为主动发送；普通文件受 QQ 官方群权限限制，图片发送最稳定。",
   },
   feishu: {
     id: "feishu",
     label: "飞书",
     lane0: "飞书群 / 话题",
-    lane1: "L2 飞书传输",
-    inTrigger: "发图片 / 文件 (key)",
-    inTriggerSub: "WS 长连接 / 卡片回调",
+    lane1: "飞书适配层",
+    inTrigger: "用户发图片或文件",
+    inTriggerSub: "收到群聊 / 话题附件",
     inTriggerFile: "src/transports/feishu/feishu-transport.ts",
     inTriggerLine: 1,
-    inDownload: "拉取 message.resource 落盘",
-    inDownloadSub: "自动补全成员真名 + 存 localPath",
+    inDownload: "拉取附件保存到本机",
+    inDownloadSub: "顺带补全发言人真名",
     inDownloadCode: "GET /open-apis/im/v1/messages/:id/resources/:file_key → localPath",
     inDownloadFile: "src/transports/feishu/feishu-transport.ts",
     inDownloadLine: 1,
-    outUpload: "sendChecked → im/v1/images|files",
-    outUploadSub: "image_key / file_key 上传",
-    outUploadCode: "uploadFeishuImage() / feishuFileTypeOf(name) → multipart 上传换 key",
+    outUpload: "安全复核并上传文件",
+    outUploadSub: "按扩展名换取飞书资源 key",
+    outUploadCode: "uploadFeishuImage() / feishuFileTypeOf(name) → im/v1/images|files",
     outUploadFile: "src/transports/feishu/feishu-api.ts",
     outUploadLine: 197,
-    outSend: "POST im/v1/messages (富媒体/卡片)",
-    outSendSub: "支持原位编辑卡片与话题回复",
-    outSendCode: "POST /open-apis/im/v1/messages { msg_type: 'image'|'file'|'interactive', content }",
+    outSend: "发回原群或话题",
+    outSendSub: "支持卡片与按钮交互",
+    outSendCode: "POST /open-apis/im/v1/messages { msg_type: 'image'|'file'|'interactive' }",
     outSendFile: "src/transports/feishu/feishu-api.ts",
     outSendLine: 197,
-    chatIn: "群 / 话题 @机器人 提问",
-    chatInSub: "支持编辑/撤回 + 群成员真名缓存",
+    chatIn: "群或话题里 @机器人",
+    chatInSub: "自动识别编辑、撤回与群成员真名",
     chatInFile: "src/transports/feishu/feishu-enrichment.ts",
     chatInLine: 1,
-    chatOut: "原话题回复 / 卡片原地更新",
-    chatOutSub: "支持 live_edit 进度卡更新",
-    chatGap: "飞书需在开放平台开通对应消息/资源/群成员读取权限；权限不足时远端真名平滑降级保留 ID。",
+    chatOut: "回复到原话题或更新卡片",
+    chatOutSub: "长任务可原地刷新进度",
+    note: "飞书支持直接拉取群历史、话题回复与按钮卡片；若未开通群成员读取权限，会自动保留原始 ID 不报错。",
   },
   discord: {
     id: "discord",
     label: "Discord",
     lane0: "Discord 频道 / 子区",
-    lane1: "L2 Discord 传输",
-    inTrigger: "发图片 / 文件 (CDN URL)",
-    inTriggerSub: "Gateway MESSAGE_CREATE",
+    lane1: "Discord 适配层",
+    inTrigger: "用户发图片或文件",
+    inTriggerSub: "收到频道 / 子区附件",
     inTriggerFile: "src/transports/discord/discord-gateway.ts",
     inTriggerLine: 1,
-    inDownload: "下载 CDN 附件落盘",
-    inDownloadSub: "存 mediaStagingDir + SQLite",
+    inDownload: "下载附件保存到本机",
+    inDownloadSub: "记录本机路径供后续使用",
     inDownloadCode: "discord-gateway.ts → downloadAttachment(cdnUrl) → localPath",
     inDownloadFile: "src/transports/discord/discord-gateway.ts",
     inDownloadLine: 1,
-    outUpload: "sendChecked → 组装 FormData",
-    outUploadSub: "payload_json + files[i] 多附件",
+    outUpload: "安全复核并打包附件",
+    outUploadSub: "支持一次附带多个文件",
     outUploadCode: "FormData: payload_json + form.append('files[i]', Blob, fileName)",
     outUploadFile: "src/transports/discord/discord-actions.ts",
     outUploadLine: 196,
-    outSend: "POST /channels/:id/messages",
-    outSendSub: "支持子区、分段与 ActionRow 按钮",
-    outSendCode: "POST /api/v10/channels/:id/messages (multipart + components ActionRow)",
+    outSend: "发回原频道或子区",
+    outSendSub: "长文自动分段，支持按钮",
+    outSendCode: "POST /api/v10/channels/:id/messages (multipart + ActionRow)",
     outSendFile: "src/transports/discord/discord-actions.ts",
     outSendLine: 196,
-    chatIn: "频道 / 子区 @ 或原生 /Slash",
-    chatInSub: "过滤 embed 假编辑 · 支持撤回",
+    chatIn: "频道 @ 或敲 / 命令",
+    chatInSub: "支持编辑、撤回与原生斜杠菜单",
     chatInFile: "src/transports/discord/discord-gateway.ts",
     chatInLine: 1,
-    chatOut: "原频道/子区回复 + 自动分段",
-    chatOutSub: "支持 live_edit 原地进度更新",
-    chatGap: "Discord 需开启 Message Content Intent；单条消息超 2000 字自动分段，按钮交互回调有效窗 15 分钟。",
+    chatOut: "回复到原频道或子区",
+    chatOutSub: "超长回复自动分段，支持实时更新进度",
+    note: "Discord 支持频道子区、原生斜杠菜单与按钮审批；需在开发者后台开启消息内容读取权限。",
   },
   telegram: {
     id: "telegram",
     label: "Telegram",
     lane0: "Telegram 群 / 私聊",
-    lane1: "L2 Telegram 传输",
-    inTrigger: "发图片 / 文件 (file_id)",
-    inTriggerSub: "Long Polling 更新帧",
+    lane1: "Telegram 适配层",
+    inTrigger: "用户发图片或文件",
+    inTriggerSub: "收到群聊 / 私聊附件",
     inTriggerFile: "src/transports/telegram/telegram-polling.ts",
     inTriggerLine: 434,
-    inDownload: "getFile 下载落盘",
-    inDownloadSub: "落盘 mediaStagingDir + localPath",
+    inDownload: "下载附件保存到本机",
+    inDownloadSub: "记录本机路径供后续使用",
     inDownloadCode: "telegram-transport.ts:344 → getFile(file_id) → localPath",
     inDownloadFile: "src/transports/telegram/telegram-transport.ts",
     inDownloadLine: 344,
-    outUpload: "sendChecked → sendPhoto / sendDocument",
-    outUploadSub: "按类型自动选图片或文档接口",
-    outUploadCode: "const method = att.kind === 'image' ? 'sendPhoto' : 'sendDocument'; // multipart",
+    outUpload: "安全复核并选择发送方式",
+    outUploadSub: "自动区分图片与普通文档",
+    outUploadCode: "att.kind === 'image' ? 'sendPhoto' : 'sendDocument' (multipart)",
     outUploadFile: "src/transports/telegram/telegram-actions.ts",
     outUploadLine: 197,
-    outSend: "投递媒体 + InlineKeyboard",
-    outSendSub: "支持话题 ID 与按钮原地编辑",
-    outSendCode: "POST /bot<token>/sendPhoto|sendDocument { chat_id, message_thread_id?, reply_markup? }",
+    outSend: "发回原群或对应话题",
+    outSendSub: "支持内联按钮与原位编辑",
+    outSendCode: "POST /bot<token>/sendPhoto|sendDocument { chat_id, message_thread_id? }",
     outSendFile: "src/transports/telegram/telegram-actions.ts",
     outSendLine: 197,
-    chatIn: "群聊 @ / 话题 / 原生 /菜单",
-    chatInSub: "支持 edited_message 感知",
+    chatIn: "群里 @ 或点 / 命令",
+    chatInSub: "支持话题与消息编辑感知",
     chatInFile: "src/transports/telegram/telegram-polling.ts",
     chatInLine: 1,
-    chatOut: "原位回复 + live_edit 进度卡",
-    chatOutSub: "按钮点击立刻 answerCallbackQuery",
-    chatGap: "Telegram Bot API 不提供他人撤回事件与云端群历史拉取（需开启本机留存），callback_data 上限 64 字节。",
+    chatOut: "回复到原对话并更新进度",
+    chatOutSub: "按钮点击即时响应不转圈",
+    note: "Telegram 支持话题、内联按钮与消息编辑感知；平台本身不提供云端群历史与撤回事件，需依赖本机记录。",
   },
   wechat: {
     id: "wechat",
     label: "微信",
     lane0: "微信对话",
-    lane1: "L2 微信传输",
-    inTrigger: "发图片 / 文件 (iLink)",
-    inTriggerSub: "长轮询入站事件",
+    lane1: "微信适配层",
+    inTrigger: "用户发图片或文件",
+    inTriggerSub: "收到对话附件消息",
     inTriggerFile: "src/transports/wechat/wechat-transport.ts",
     inTriggerLine: 401,
-    inDownload: "下载并 AES-128-ECB 解密落盘",
-    inDownloadSub: "落盘 mediaStagingDir + localPath",
+    inDownload: "下载解密并保存到本机",
+    inDownloadSub: "记录本机路径供后续使用",
     inDownloadCode: "wechat-transport.ts → download & decrypt(AES-128-ECB) → localPath",
     inDownloadFile: "src/transports/wechat/wechat-transport.ts",
     inDownloadLine: 6,
-    outUpload: "sendChecked → getuploadurl 加密上传",
-    outUploadSub: "AES-128-ECB 加密后传 CDN",
-    outUploadCode: "POST /ilink/bot/getuploadurl (media_type: 1=图 | 3=文件) → AES 加密上传",
+    outUpload: "安全复核并加密上传",
+    outUploadSub: "按微信通道要求加密传输",
+    outUploadCode: "POST /ilink/bot/getuploadurl → AES-128-ECB 加密上传",
     outUploadFile: "src/transports/wechat/wechat-transport.ts",
     outUploadLine: 7,
-    outSend: "POST /ilink/bot/sendmessage",
-    outSendSub: "携带 context_token (10m 窗)",
-    outSendCode: "POST /ilink/bot/sendmessage { context_token, item: ITEM_IMAGE | ITEM_FILE }",
+    outSend: "在有效窗口内发回对话",
+    outSendSub: "自动携带原对话回复凭据",
+    outSendCode: "POST /ilink/bot/sendmessage { context_token, item }",
     outSendFile: "src/transports/wechat/wechat-transport.ts",
     outSendLine: 49,
-    chatIn: "私聊 / 扫码通道消息",
-    chatInSub: "携带 context_token 回复凭据",
+    chatIn: "对话收到新消息",
+    chatInSub: "自动保存回复凭据",
     chatInFile: "src/transports/wechat/wechat-transport.ts",
     chatInLine: 1,
-    chatOut: "10 分钟窗口内原路回复",
-    chatOutSub: "无云端历史，支持本机留存",
-    chatGap: "微信依赖扫码通道与 10 分钟 context_token 被动回复窗口，无云端历史、撤回/编辑与原生按钮。",
+    chatOut: "10 分钟内回复原对话",
+    chatOutSub: "支持本机留存历史消息",
+    note: "微信通过扫码通道接入，回复有效期为 10 分钟，支持文字、图片与文件收发。",
   },
 };
 
 export const SEQUENCE_SCENARIOS = [
   {
     id: "media-flow",
-    tab: "文件与图片双向收发",
+    tab: "文件与图片收发",
     icon: "image",
-    badge: "全 IM 统一契约 · 切换平台看 L2 翻译",
+    badge: "切换平台，右侧引擎与命令完全一致",
     platforms: ["qq", "feishu", "discord", "telegram", "wechat"],
     build(pfId) {
       const p = PLATFORM_L2_PROFILES[pfId] || PLATFORM_L2_PROFILES.qq;
       return {
-        lanes: [p.lane0, p.lane1, "L1/L4 引擎（不变）", "Harness / Agent（不变）", "CLI（不变）"],
+        lanes: [p.lane0, p.lane1, "World 引擎", "Penguin AI", "CLI 命令"],
         phaseLabels: [
-          { afterIndex: -1, text: `入站：${p.label} 发图 / 文件 → L2 落盘 → 进模型多模态 / CLI 取本机路径`, tone: "in" },
-          { afterIndex: 3, text: `出站：Agent 显式选产出文件 → L4 复核 → L2 按 ${p.label} 协议上传投递`, tone: "out" },
+          { afterIndex: -1, text: `收到文件 / 图片：从 ${p.label} 自动保存到本机，AI 直接可见，CLI 也能直接拿到路径`, tone: "in" },
+          { afterIndex: 3, text: `发回文件 / 图片：由 AI 主动挑选最终产物，安全检查后按 ${p.label} 方式上传发回`, tone: "out" },
         ],
         steps: [
           {
             from: 0, to: 1, label: p.inTrigger, sub: p.inTriggerSub,
             code: `${p.inTriggerFile} → WorldTransportInboundPayload`,
-            detail: `用户在 ${p.label} 发送图片或文档，L2 适配层接收平台原始事件并解析附件元数据。`,
+            detail: `你在 ${p.label} 发来图片或文档后，适配层先把平台原始消息整理成统一格式。`,
             file: p.inTriggerFile, line: p.inTriggerLine,
           },
           {
             from: 1, to: 2, label: p.inDownload, sub: p.inDownloadSub,
             code: p.inDownloadCode,
-            detail: "所有平台统一将入站附件下载落盘到宿主 mediaStagingDir，把 localPath 与元信息写入 SQLite messaging_history_messages。",
+            detail: "不管是哪个平台，附件都会先下载保存到本机目录，并把本机路径记进消息历史，后面随时可查。",
             file: p.inDownloadFile, line: p.inDownloadLine,
           },
           {
-            from: 2, to: 3, label: "图转 base64 · 文件注路径", sub: "图 ≤10MB · 文本 ≤16KB 预览",
+            from: 2, to: 3, label: "让 AI 直接看图或读文件", sub: "图片直接识别 · 文件提供路径",
             code: "inbound-envelope.ts:48 → imageUrlMessage() / attachedFileLine(localPath)",
-            detail: "完全平台无关：图片 ≤10MB 自动转 base64 视觉块喂给模型；文件注入 attachedFileLine 让 Agent 直接读取，文本 ≤16KB 附预览。",
+            detail: "小图片会自动转成模型可直接观看的画面；普通文档会把本机路径交给 AI（小文本还会顺带附一段预览），AI 按需读取。",
             file: "src/engine/inbound-envelope.ts", line: 48,
           },
           {
-            from: 4, to: 2, label: "history --json 取 localPath", sub: "CLI 统一读取已落盘路径",
-            code: `penguin world history ${p.id}/<bot>/group/<id> --json  # => attachments[].localPath`,
-            detail: "任意平台的 CLI 取件方式完全一致：加 --json 即可直接拿到已落盘的 attachments[].localPath 绝对路径。",
+            from: 4, to: 2, label: "CLI 拉取消息与文件路径", sub: "加 --json 直接拿到本机路径",
+            code: `penguin world history ${p.id}/<bot>/group/<id> --json  # 返回 attachments[].localPath`,
+            detail: "终端或脚本想取用户发来的文件时，运行 history --json 就能拿到已经下好的本机绝对路径，不用再找平台重新下载。",
             file: "src/cli/history-cursor-cmds.ts", line: 118,
           },
           {
-            from: 3, to: 2, label: "显式调 world_send_message", sub: "自主挑产出文件 · 不盲扫",
-            code: 'world_send_message({ attachments: [{ filePath: "/abs/out.png" }], text: "结果" })\n// CLI 等价：penguin world call send <scope> --image ./out.png --file ./doc.pdf',
-            detail: "不做静态后缀盲扫，避免误发工作区中间产物；由 Agent 显式调 world_send_message（或 CLI call send --image/--file）精准指定投递文件；跨群外发走审批。",
+            from: 3, to: 2, label: "AI 挑选要发回的文件", sub: "显式指定 · 不乱发中间产物",
+            code: 'world_send_message({ attachments: [{ filePath: "/path/report.png" }], text: "结果如下" })\n// CLI 等价：penguin world call send <群路径> --image ./report.png --file ./out.pdf',
+            detail: "AI 干活时目录里会有很多临时文件，所以不会自动扫描整个文件夹乱发；而是由 AI（或 CLI）明确指定要发出的最终文件，跨群发送还会先请主人审批。",
             file: "src/agent/tool-defs-messaging.ts", line: 140,
           },
           {
             from: 2, to: 1, label: p.outUpload, sub: p.outUploadSub,
             code: p.outUploadCode,
-            detail: `先通过 L4 sendChecked 防漂移校验与出站过滤（fail-closed），再由 ${p.label} L2 按平台原生接口上传媒体。`,
+            detail: `发出前会核对目标群与敏感信息过滤规则，通过后再由 ${p.label} 适配层按平台要求上传文件。`,
             file: p.outUploadFile, line: p.outUploadLine,
           },
           {
             from: 1, to: 0, label: p.outSend, sub: p.outSendSub,
             code: p.outSendCode,
-            detail: `完成媒体投递并写回真实平台消息 ID 与文件名，支撑后续群友「引用这张图」精准反查。`,
+            detail: "发出后会把平台返回的真实消息 ID 和文件名记回本机——后面你在群里「引用这张图回复」时，AI 能准确知道你指哪一张。",
             file: p.outSendFile, line: p.outSendLine,
           },
         ],
-        gaps: [
-          p.chatGap,
-          "全平台共通待补小项：CLI 文本模式暂未打印 localPath（需加 --json）；远程 --server 暂缺 /api/world/media 下载接口。",
-        ],
+        note: `${p.note}（另外：CLI 取本机文件路径需加 --json；跨机器连远程服务时暂未提供独立的媒体下载接口。）`,
         contractId: "outbound-result",
         testFile: "test/world-r41-qq-quoted-ids.test.ts",
       };
@@ -247,52 +244,52 @@ export const SEQUENCE_SCENARIOS = [
     id: "im-chat-steer",
     tab: "群聊协作与中途插话",
     icon: "message",
-    badge: "FIFO · steerIfBusy · 45s 心跳",
+    badge: "干活途中可补充要求 · 耗时自动报进度",
     platforms: ["qq", "feishu", "discord", "telegram", "wechat"],
     build(pfId) {
       const p = PLATFORM_L2_PROFILES[pfId] || PLATFORM_L2_PROFILES.feishu;
       return {
-        lanes: [p.lane0, p.lane1, "L4 调度 / 心跳", "Harness / Agent"],
+        lanes: [p.lane0, p.lane1, "World 引擎", "Penguin AI"],
         phaseLabels: [],
         steps: [
           {
             from: 0, to: 1, label: p.chatIn, sub: p.chatInSub,
             code: `WorldTransportInboundPayload { platform: '${p.id}', mentioned: true }`,
-            detail: `L2 归一化 ${p.label} 原始消息、引用线索与撤回/编辑通知，交付给 L4 引擎。`,
+            detail: `${p.label} 收到消息后，适配层会整理好文本、引用内容和发送者信息再交给引擎。`,
             file: p.chatInFile, line: p.chatInLine,
           },
           {
-            from: 1, to: 2, label: "锁 Origin 信任级入队", sub: "Per-Session FIFO · 落盘历史",
-            code: "dispatchToSession() → activeTurn = { scopeKey, tier: 'trusted_controller' }",
-            detail: "按真实 senderId 标定信任级（普通成员自动受 HostToolGuard 约束），同会话串行、跨群全并发。",
+            from: 1, to: 2, label: "核对身份并开始处理", sub: "区分主人与普通群友权限",
+            code: "dispatchToSession() → 按真实发件人标定权限，同群串行、跨群并行",
+            detail: "系统按平台真实账号确认对方是主人还是普通群友；同一个群按顺序处理不乱套，不同群可以同时干活。",
             file: "src/engine/turn-dispatcher.ts", line: 1,
           },
           {
-            from: 2, to: 3, label: "startTask() 启动执行", sub: "多步任务先回一句简短进展",
+            from: 2, to: 3, label: "交给 AI 开始执行", sub: "复杂任务先简短回一句进展",
             code: "runner.startTask(sessionId, envelopeRecords, { queueIfBusy: true })",
-            detail: "普通快答直接正文回流；多步研究任务内联一句简短进展自动回流，零额外 LLM 轮次。",
+            detail: "简单问答直接给答案；复杂多步任务会先简短同步一下准备做什么，避免群里干等。",
             file: "src/shared/ports.ts", line: 75,
           },
           {
-            from: 0, to: 2, label: "15s 后同主人追发补充", sub: "命中活跃轮次 · 软打断注入",
+            from: 0, to: 2, label: "任务途中补充新要求", sub: "直接插话改方向，不用重来",
             code: "runner.startTask(sid, input, { queueIfBusy: true, steerIfBusy: true })",
-            detail: "同群同主人追问绕过外层队列锁直接 steer 进运行中推理循环并刷新回复锚点（严禁未授权群友 steer 进主人轮次）。",
+            detail: "主人中途追发补充要求时，会直接递给正在思考的 AI 并更新回复目标；普通群友的消息绝不会插进主人正在跑的任务里。",
             file: "src/engine/turn-dispatcher.ts", line: 1,
           },
           {
-            from: 2, to: 3, label: "静默 45s 触发内部提醒", sub: "零硬编码模板 · 单轮上限 2 次",
-            code: "turn-ack.ts:81 → steer('[World 运行时时钟提醒] 已静默 45s…')",
-            detail: "不背着 Agent 发机械固定句，仅注入内部时钟提醒，由 Agent 自己决定用自然口吻同步进度。",
+            from: 2, to: 3, label: "耗时较长时提醒 AI 报进度", sub: "由 AI 自然汇报，不发机械模板",
+            code: "turn-ack.ts:81 → 静默 45s 仅注入内部提醒（每轮最多 2 次）",
+            detail: "绝不背着 AI 往群里发固定死板的提示句，而是轻轻提醒 AI 自己用自然口吻告诉大家当前做到哪一步。",
             file: "src/engine/turn-ack.ts", line: 81,
           },
           {
             from: 3, to: 0, label: p.chatOut, sub: p.chatOutSub,
             code: "verifySendChecked() → transport.sendMessage() → { ok: true, receiptId }",
-            detail: `通过 sendChecked 复核后沿 ${p.label} 原路径安全投递，返回极简回执节省上下文。`,
+            detail: `核对目标无误后将结果发回 ${p.label}，只留精简回执，节省对话上下文。`,
             file: "src/engine/delivery-checked.ts", line: 52,
           },
         ],
-        gaps: [p.chatGap],
+        note: p.note,
         contractId: "host-runner",
         testFile: "test/world-r41-steer-heartbeat.test.ts",
       };
@@ -300,57 +297,55 @@ export const SEQUENCE_SCENARIOS = [
   },
   {
     id: "im-github-loop",
-    tab: "IM × GitHub 研发闭环",
+    tab: "群聊 × GitHub 协作修 PR",
     icon: "gitPr",
-    badge: "跨平台联动 · 隔离 Worktree · 私聊审批",
+    badge: "群里派活 · 独立目录改代码 · 私聊审批合并",
     platforms: [],
     build() {
       return {
-        lanes: ["IM 群聊 / 私聊", "GitHub PR #42", "L4 路由 & 审批", "Worktree Worker"],
+        lanes: ["聊天群 / 私聊", "GitHub PR", "World 调度与审批", "独立代码任务"],
         phaseLabels: [
-          { afterIndex: -1, text: "跨平台协作：群里查 PR 派活 → PR 行评直通隔离工作树 → 手机私聊一键审批合入", tone: "in" },
+          { afterIndex: -1, text: "跨平台研发闭环：在常用聊天软件里查 PR 派活，代码修改互不干扰，合并由你私聊拍板", tone: "in" },
         ],
         steps: [
           {
-            from: 0, to: 2, label: "群里直接查 PR 并派单", sub: "内置 github.* 动作，不绕 gh CLI",
+            from: 0, to: 2, label: "在群里查 PR 并安排修改", sub: "直接查仓库与变更文件",
             code: "world_call_action({ action: 'github.pr.files', args: { repo, number: 42 } })",
-            detail: "在任意 IM 群聊可直接查公开/授权仓库的 PR、Issue 与变更文件，IM 内自动引导优先使用受控 GitHub App 通道。",
+            detail: "在 QQ、飞书、Discord 或 Telegram 里都能直接查看 PR 内容，并通过授权的 GitHub App 身份互动，不冒充个人账号。",
             file: "src/agent/github-scope-routing.ts", line: 1,
           },
           {
-            from: 2, to: 3, label: "派生隔离 Git Worktree", sub: "建立精确 PR Binding 覆盖总机",
+            from: 2, to: 3, label: "为该 PR 分配独立代码目录", sub: "同时修多个 PR 互不覆盖",
             code: "world_handover_scope({ action: 'background', scopeKey: 'github/.../pr/42' })",
-            detail: "每个 PR 拥有独立会话和独立 Git Worktree，并发修多个 PR 互不覆盖，且零打扰前台群聊。",
+            detail: "系统会为这个 PR 单独建一个隔离工作目录和专属会话，在后台慢慢改代码，完全不卡住前台群聊。",
             file: "src/agent/tool-defs-automation.ts", line: 273,
           },
           {
-            from: 1, to: 3, label: "PR #42 行评直通该 Worker", sub: "App RS256 轮询 / HMAC Webhook",
-            code: "github-poller.ts → isPassThrough: true → Worker FIFO Queue",
-            detail: "评审人在 GitHub 第 42 行留评论时，精确绑定直接送进原 Worker，在隔离工作树改代码、跑单测并 push 修复。",
+            from: 1, to: 3, label: "评审留言直达对应任务", sub: "精准路由，不打扰其他群",
+            code: "github-poller.ts → 精确绑定直通该 PR 专属会话",
+            detail: "评审人在 GitHub 某一行代码下留意见时，会直接送到负责这个 PR 的后台任务里继续修改和跑测试。",
             file: "src/transports/github/github-poller.ts", line: 1,
           },
           {
-            from: 3, to: 1, label: "以 GitHub App 身份原位回评", sub: "贴回原代码行评审线程",
+            from: 3, to: 1, label: "修完直接回复到原代码行", sub: "提交修复并贴回原评审线程",
             code: "world_send_message({ scopeKey: 'github/.../pr/42', text: '已补单测并推送' })",
-            detail: "沿 WorldOrigin 记录的行评 ID 贴回原评论线程，不冒充个人账号。",
+            detail: "改完代码、单测通过并推送后，自动把结果回复到评审人留言的那一行下面。",
             file: "src/agent/tool-defs-messaging.ts", line: 190,
           },
           {
-            from: 3, to: 0, label: "推合并审批卡到主人私聊", sub: "严禁在公开群批准合并",
+            from: 3, to: 0, label: "发合并申请卡到主人私聊", sub: "公共群里不能点同意合并",
             code: "world_request_action({ action: 'github_pr_merge', repo, prNumber: 42 })",
-            detail: "高危合并挂起在审批队列，通过飞书/Discord/TG 按钮卡或 QQ 私聊 /confirm 通知主人确认。",
+            detail: "合入主分支属于高风险操作，必须由你本人在私聊卡片或电脑桌面点批准，防止被误触发。",
             file: "src/server/routes/approval-routes.ts", line: 179,
           },
           {
-            from: 0, to: 1, label: "主人点批准 → 真 Merge API", sub: "秒 ACK · 自动清按钮与工作树",
+            from: 0, to: 1, label: "点同意后自动合并并清理", sub: "调用真合并接口 · 回收临时目录",
             code: "POST /api/world/approvals/:id/resolve { decision: 'approved' } → Merge",
-            detail: "审批通过后立即调用真实 GitHub Merge API 合入目标分支，并清理按钮与临时工作树。",
+            detail: "你在手机上点一下批准，系统立刻完成真正的代码合并，并自动清理按钮和临时工作目录。",
             file: "src/server/routes/approval-routes.ts", line: 248,
           },
         ],
-        gaps: [
-          "提 PR 后自动挂起监听 CI 回调再续跑（跨 Turn 订阅）正在下一阶段演进；当前通过 Poller 响应新评论/行评与编辑。",
-        ],
+        note: "当前通过轮询/事件响应新评审留言；提完 PR 后自动休眠等 CI 回调再续跑的能力正在下一阶段演进。",
         contractId: "platform-transport",
         testFile: "test/world-github-repo-read-and-cli-guard.test.ts",
       };
@@ -358,45 +353,43 @@ export const SEQUENCE_SCENARIOS = [
   },
   {
     id: "cross-group-ext",
-    tab: "跨群增量汇总 & 0-Token 扩展",
+    tab: "跨群汇总与轻量扩展",
     icon: "zap",
-    badge: "world_cursor · 零凭据 Worker",
+    badge: "固定规则不费模型 · 跨群按进度增量总结",
     platforms: [],
     build() {
       return {
-        lanes: ["多平台源群（静默留痕）", "L4 扩展 / 游标", "零凭据 Worker", "隔离小会话", "目标汇报群"],
+        lanes: ["多个信息源群", "World 引擎", "独立扩展沙箱", "临时总结会话", "汇报目标群"],
         phaseLabels: [
-          { afterIndex: -1, text: "确定性逻辑 0-Token 秒回；跨群汇总按游标增量拉取，隔离总结后按需投递", tone: "in" },
+          { afterIndex: -1, text: "像签到、查数这类固定规则直接秒回不调大模型；跨群日报只读新增消息，不撑大主群记忆", tone: "in" },
         ],
         steps: [
           {
-            from: 0, to: 1, label: "源群设为只留痕不插嘴", sub: "on: off · retainHistory: true",
-            code: "binding: { on: 'off', retainHistory: true }  // 跨 QQ/飞书/DC/TG 静默采集",
-            detail: "源群平时完全安静不打扰群友，只在本机 SQLite 留存增量消息与真实发言人名称。",
+            from: 0, to: 1, label: "源群平时只记录不插嘴", sub: "跨平台安静收集群聊",
+            code: "binding: { on: 'off', retainHistory: true }",
+            detail: "你可以把多个 QQ、飞书、Discord 或 Telegram 群设为「只留存记录、不主动回复」，平时完全不打扰大家。",
             file: "src/engine/lifecycle.ts", line: 1,
           },
           {
-            from: 1, to: 2, label: "读游标 + 仅拉新增增量", sub: "0 新消息直接退出不烧 Token",
-            code: "world_cursor(get) → world_read_history(sinceSeq)  // 100% 幂等",
-            detail: "通过消费游标只读取上次汇总后的增量消息；无新消息时直接短路退出，绝不重复播报。",
+            from: 1, to: 2, label: "按上次进度只取新增消息", sub: "没新消息直接跳过，不重复发",
+            code: "world_cursor(get) → world_read_history(sinceSeq)",
+            detail: "扩展跑在拿不到任何账号密钥的独立进程里；每次只拉上次总结之后的新增消息，没动静就不浪费开销。",
             file: "src/agent/tool-defs-status.ts", line: 87,
           },
           {
-            from: 2, to: 3, label: "隔离小会话提炼结构化摘要", sub: "零污染主群上下文 · 支持 JSON",
+            from: 2, to: 3, label: "单独开小会话提炼重点", sub: "不污染主群上下文",
             code: "await ctx.session.run({ prompt, isolate: true, json: true })",
-            detail: "扩展在独立小会话完成百条聊天梳理并落盘 data/digests/latest.json，简单 /签到 类指令则直接 ctx.kv 0-Token 秒回。",
+            detail: "需要 AI 总结时单开临时小会话处理，几百条群聊不会塞爆主群对话；简单指令如 /签到 则完全不调 AI 直接秒回。",
             file: "src/engine/extension-worker-ctx.ts", line: 120,
           },
           {
-            from: 2, to: 4, label: "主动投递汇报群并推进游标", sub: "不要求目标群有被动绑定",
+            from: 2, to: 4, label: "发往汇报群并保存新进度", sub: "确认送达后再推进游标",
             code: "world_send_message(targetScopeKey, digest) → world_cursor(set, latestSeq)",
-            detail: "送达成功之后才持久化新游标；网络瞬断时下次自动重试不漏消息。扩展包可从个人 GitHub 仓按需体检导入。",
+            detail: "确认汇报发出后才更新已读进度，断网重试也不会漏消息。扩展可以从你自己的 GitHub 仓库体检后按需导入。",
             file: "src/server/routes/extension-bundle-routes.ts", line: 163,
           },
         ],
-        gaps: [
-          "核心仓已剥离所有内置示例包，保持纯净扩展运行时；社区/个人扩展默认进 restricted 受限沙箱禁外网。",
-        ],
+        note: "World 主仓不预装业务示例插件，保持干净底座；外部导入的扩展默认在受限沙箱里运行，可先试跑再启用。",
         contractId: "extension-decision",
         testFile: "test/world-extension-packages.test.ts",
       };
@@ -438,7 +431,7 @@ export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepI
 
   const pfSwitcher = sc.platforms.length
     ? `<div class="pf-switch-bar">
-        <span class="pf-switch-label">切换平台，观察最左侧 L2 协议变化（右侧引擎与 CLI 保持不变）：</span>
+        <span class="pf-switch-label">切换平台，看左侧适配层如何自动翻译（右侧引擎、AI 与 CLI 不变）：</span>
         <div class="pf-switch-pills">
           ${sc.platforms
             .map((pid) => {
@@ -453,7 +446,7 @@ export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepI
     : "";
 
   const svg = `
-    <svg class="seq-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sc.tab)} 动作序列图">
+    <svg class="seq-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sc.tab)} 流程图">
       <defs>
         <marker id="seq-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M0,1 L9,5 L0,9 Z" fill="var(--fg-muted)" />
@@ -470,7 +463,7 @@ export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepI
           return `<g>
             <line x1="${x}" y1="52" x2="${x}" y2="${H - 12}" stroke="${isActorActive ? "var(--accent-border)" : "var(--border)"}" stroke-width="${isActorActive ? 1.5 : 1}" stroke-dasharray="4 4" />
             <rect x="${x - 68}" y="12" width="136" height="36" rx="9" fill="${isActorActive ? "var(--accent-soft)" : "var(--bg-card)"}" stroke="${isActorActive ? "var(--accent)" : "var(--border-strong)"}" stroke-width="${isActorActive ? 1.5 : 1.1}" />
-            <text x="${x}" y="35" text-anchor="middle" fill="var(--fg)" font-size="11.8" font-weight="600">${esc(name)}</text>
+            <text x="${x}" y="35" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600">${esc(name)}</text>
           </g>`;
         })
         .join("")}
@@ -512,12 +505,12 @@ export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepI
   return `<div class="seq-shell">
     <div class="seq-head">
       <div class="seq-head-left">
-        <span class="badge info">${esc(sc.badge)}</span>
         <h3>${esc(sc.tab)}</h3>
+        <span class="badge info">${esc(sc.badge)}</span>
       </div>
       <div class="seq-head-actions">
-        <button type="button" class="pill active" data-open-contract="${esc(built.contractId)}">${glyph("code", 13)} 对应 TS 契约</button>
-        <a href="${esc(ghLink(atlas, built.testFile))}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem">回归测试 ↗</a>
+        <button type="button" class="pill active" data-open-contract="${esc(built.contractId)}">${glyph("code", 13)} 查看接口定义</button>
+        <a href="${esc(ghLink(atlas, built.testFile))}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem">自动化测试 ↗</a>
       </div>
     </div>
 
@@ -525,12 +518,12 @@ export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepI
     <div class="seq-scroll">${svg}</div>
 
     <div class="seq-inspector">
-      <button type="button" class="play-btn" id="seqPlayBtn" title="${playing ? "暂停播放" : "逐步播放动作序列"}" aria-label="${playing ? "暂停" : "播放"}">
+      <button type="button" class="play-btn" id="seqPlayBtn" title="${playing ? "暂停播放" : "逐步播放"}" aria-label="${playing ? "暂停" : "播放"}">
         ${glyph(playing ? "pause" : "play", 15)}
       </button>
       <div class="seq-inspector-body">
         <div class="seq-inspector-top">
-          <span class="badge info">步骤 0${safeIdx + 1} / 0${built.steps.length}</span>
+          <span class="badge info">第 ${safeIdx + 1} / ${built.steps.length} 步</span>
           <strong>${esc(lanes[cur.from])} → ${esc(lanes[cur.to])}</strong>
           <a href="${esc(ghLink(atlas, cur.file, cur.line))}" target="_blank" rel="noopener noreferrer" style="font-family:var(--mono);font-size:0.74rem;margin-left:auto">${esc(cur.file.replace("src/", ""))}:${cur.line} ↗</a>
         </div>
@@ -539,19 +532,12 @@ export function renderSequenceDiagram(atlas, scenarioId, platformId, activeStepI
       </div>
     </div>
 
-    ${
-      built.gaps?.length
-        ? `<div class="seq-gaps">
-            <strong>边界与现状说明：</strong>
-            <span>${built.gaps.map((g) => esc(g)).join(" ")}</span>
-          </div>`
-        : ""
-    }
+    ${built.note ? `<div class="seq-gaps"><strong>说明：</strong>${esc(built.note)}</div>` : ""}
   </div>`;
 }
 
 // ---------------------------------------------------------------------------
-// 2. Airy Single-Focus Command & Interface Tree (Zero 4-box Nested Scroll Wall)
+// 2. Single-Focus Plain-Language Command & Interface Tree
 // ---------------------------------------------------------------------------
 function groupBy(items, keyFn) {
   const map = new Map();
@@ -562,6 +548,25 @@ function groupBy(items, keyFn) {
   }
   return [...map.entries()];
 }
+
+const PLAIN_TOOL_GROUP = {
+  "主动只读与诊断": "查看群聊、历史与能力",
+  "游标与状态观测": "查进度游标与后台任务",
+  "主动收发与会话控制": "发消息、传文件与控制对话",
+  "绑定与高危审批": "群聊规则与高危审批",
+  "后台工作树与过滤脚本": "派后台任务与消息过滤",
+  "常驻扩展引擎": "管理与运行群聊扩展",
+  "Day 0 接入与认主": "机器人接入与认领主人",
+};
+
+const PLAIN_TRUST = {
+  "按策略只读": "只读查询",
+  "需授权 / sendChecked": "需权限与发送复核",
+  "trusted_controller / 审批": "主人权限 / 需审批",
+  trusted_controller: "仅授权主人",
+  "run 继承触发者 / 写需主人": "运行随本人权限 · 修改需主人",
+  "local_desktop 认主": "仅本机桌面可认主",
+};
 
 function buildCliTreeHtml(atlas, q) {
   const groups = groupBy(atlas.cliCommands, (c) => c.group || "其他");
@@ -577,7 +582,7 @@ function buildCliTreeHtml(atlas, q) {
       if (matchedCmds.length === 0) return "";
       const isOpen = q.length > 0 || idx < 2;
       return `<details class="tree-branch" ${isOpen ? "open" : ""}>
-        <summary><span class="tree-folder">${glyph("terminal", 14)} ${esc(gName)}</span><span class="tree-cnt">${matchedCmds.length} 条命令</span></summary>
+        <summary><span class="tree-folder">${glyph("terminal", 14)} ${esc(gName)}</span><span class="tree-cnt">${matchedCmds.length} 条</span></summary>
         <ul class="tree-ul">
           ${matchedCmds
             .map((c) => {
@@ -615,11 +620,11 @@ function buildCliTreeHtml(atlas, q) {
     .filter(Boolean)
     .join("");
 
-  return branchHtml || '<p class="tree-empty">无匹配 CLI 命令</p>';
+  return branchHtml || '<p class="tree-empty">没有找到匹配的 CLI 命令</p>';
 }
 
 function buildToolsTreeHtml(atlas, q) {
-  const groups = groupBy(atlas.agentTools, (t) => `${t.quadrant} · ${t.group}`);
+  const groups = groupBy(atlas.agentTools, (t) => PLAIN_TOOL_GROUP[t.group] || t.group);
   const branchHtml = groups
     .map(([gName, tools], idx) => {
       const matched = tools.filter(
@@ -632,7 +637,7 @@ function buildToolsTreeHtml(atlas, q) {
       if (matched.length === 0) return "";
       const isOpen = q.length > 0 || idx < 3;
       return `<details class="tree-branch" ${isOpen ? "open" : ""}>
-        <summary><span class="tree-folder">${glyph("zap", 14)} ${esc(gName)}</span><span class="tree-cnt">${matched.length} 个工具</span></summary>
+        <summary><span class="tree-folder">${glyph("zap", 14)} ${esc(gName)}</span><span class="tree-cnt">${matched.length} 个</span></summary>
         <ul class="tree-ul">
           ${matched
             .map(
@@ -641,7 +646,7 @@ function buildToolsTreeHtml(atlas, q) {
                   <button type="button" class="tree-node-btn" data-open-tool="${esc(t.name)}">
                     <code><strong>${esc(t.name)}</strong></code>
                     ${t.params.length ? `<code class="tree-flags">(${esc(t.params.slice(0, 3).join(", "))}${t.params.length > 3 ? ", …" : ""})</code>` : ""}
-                    <span class="tree-note">${esc(t.trust)}</span>
+                    <span class="tree-note">${esc(PLAIN_TRUST[t.trust] || t.trust)}</span>
                   </button>
                 </div>
               </li>`,
@@ -653,7 +658,7 @@ function buildToolsTreeHtml(atlas, q) {
     .filter(Boolean)
     .join("");
 
-  return branchHtml || '<p class="tree-empty">无匹配 Agent 工具</p>';
+  return branchHtml || '<p class="tree-empty">没有找到匹配的 AI 工具</p>';
 }
 
 function buildHttpTreeHtml(atlas, q) {
@@ -678,7 +683,7 @@ function buildHttpTreeHtml(atlas, q) {
                 <a class="tree-subleaf" href="${esc(ghLink(atlas, r.file, r.line))}" target="_blank" rel="noopener noreferrer">
                   <span class="method-pill method-${esc(r.method)}">${esc(r.method)}</span>
                   <code>${esc(r.path.replace(/^\/api\/world/, "") || "/")}</code>
-                  <span class="tree-note">${r.auth === "signature" ? "HMAC 验签" : "用户态"}</span>
+                  <span class="tree-note">${r.auth === "signature" ? "签名校验" : "需登录"}</span>
                 </a>
               </li>`,
             )
@@ -689,7 +694,7 @@ function buildHttpTreeHtml(atlas, q) {
     .filter(Boolean)
     .join("");
 
-  return branchHtml || '<p class="tree-empty">无匹配 HTTP 路由</p>';
+  return branchHtml || '<p class="tree-empty">没有找到匹配的 HTTP 接口</p>';
 }
 
 function buildPortsTreeHtml(atlas, q) {
@@ -701,14 +706,13 @@ function buildPortsTreeHtml(atlas, q) {
   );
   return `
     <details class="tree-branch" open>
-      <summary><span class="tree-folder">${glyph("code", 14)} 核心 TypeScript 契约（点击看完整定义）</span><span class="tree-cnt">${contracts.length} 个</span></summary>
+      <summary><span class="tree-folder">${glyph("code", 14)} 核心 TypeScript 接口（点任意一条看完整定义）</span><span class="tree-cnt">${contracts.length} 个</span></summary>
       <ul class="tree-ul">
         ${contracts
           .map(
             (c) => `<li>
               <div class="tree-leaf">
                 <button type="button" class="tree-node-btn" data-open-contract="${esc(c.id)}">
-                  <span class="badge info">${esc(c.layer)}</span>
                   <code><strong>${esc(c.short)}</strong></code>
                   <span class="tree-note">${esc(c.plain.split("。")[0])}</span>
                 </button>
@@ -718,8 +722,8 @@ function buildPortsTreeHtml(atlas, q) {
           .join("")}
       </ul>
     </details>
-    <details class="tree-branch" open>
-      <summary><span class="tree-folder">${glyph("layers", 14)} <code>ifaces.json</code> 宿主注入依赖（0 宿主入侵）</span><span class="tree-cnt">${reqs.length} 个</span></summary>
+    <details class="tree-branch">
+      <summary><span class="tree-folder">${glyph("layers", 14)} 对接 Penguin 宿主所需的 9 个端口</span><span class="tree-cnt">${reqs.length} 个</span></summary>
       <ul class="tree-ul">
         ${reqs
           .map(
@@ -727,7 +731,7 @@ function buildPortsTreeHtml(atlas, q) {
               <div class="tree-leaf">
                 <button type="button" class="tree-node-btn" data-open-contract="host-sessions">
                   <code><strong>${esc(r.key)}</strong></code>
-                  <span class="tree-note">${esc(r.iface)}</span>
+                  <span class="tree-note">${esc(r.iface.split("#")[1] || r.iface)}</span>
                 </button>
               </div>
             </li>`,
@@ -752,13 +756,13 @@ export function renderInterfaceTree(atlas, treeMode, query) {
 
   return `<div class="tree-shell">
     <div class="tree-toolbar">
-      <div class="seg-switch" role="tablist" aria-label="接口树切换">
-        <button type="button" role="tab" data-tree-mode="cli" aria-selected="${mode === "cli"}">CLI 命令树 (${atlas.cliCommands.length})</button>
-        <button type="button" role="tab" data-tree-mode="tools" aria-selected="${mode === "tools"}">Agent 工具 (${atlas.agentTools.length})</button>
-        <button type="button" role="tab" data-tree-mode="http" aria-selected="${mode === "http"}">HTTP 路由 (${atlas.httpRoutes.length})</button>
-        <button type="button" role="tab" data-tree-mode="ports" aria-selected="${mode === "ports"}">宿主端口与契约</button>
+      <div class="seg-switch" role="tablist" aria-label="命令与接口树切换">
+        <button type="button" role="tab" data-tree-mode="cli" aria-selected="${mode === "cli"}">CLI 命令 (${atlas.cliCommands.length})</button>
+        <button type="button" role="tab" data-tree-mode="tools" aria-selected="${mode === "tools"}">AI 工具 (${atlas.agentTools.length})</button>
+        <button type="button" role="tab" data-tree-mode="http" aria-selected="${mode === "http"}">HTTP 接口 (${atlas.httpRoutes.length})</button>
+        <button type="button" role="tab" data-tree-mode="ports" aria-selected="${mode === "ports"}">开发接口</button>
       </div>
-      <input id="treeFilterInput" class="tree-search" type="search" value="${esc(query)}" placeholder="过滤节点（send / image / github）…" />
+      <input id="treeFilterInput" class="tree-search" type="search" value="${esc(query)}" placeholder="过滤命令、工具或路径…" />
     </div>
     <div class="tree-list">${body}</div>
   </div>`;
