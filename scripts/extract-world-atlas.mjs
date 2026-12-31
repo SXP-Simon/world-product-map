@@ -628,115 +628,381 @@ const CLI_DESC = {
   security: "查看或调整普通群成员安全沙箱策略",
   approvals: "查看、批准或拒绝待审批高危操作",
 };
+function parseFlagsFromUsage(usage) {
+  const out = [];
+  const seen = new Set();
+  // Match optional `[--flag ...]` and required `--flag <val>`
+  const re = /(\[)?(--[a-z0-9-]+(?:\|--[a-z0-9-]+)?)(?:\s+(<[^>]+>|'[a-z<>]+'|[^\s\]]+))?(\])?/gi;
+  let m;
+  while ((m = re.exec(usage)) !== null) {
+    const flag = m[2];
+    if (flag === "--server" || seen.has(flag)) continue;
+    seen.add(flag);
+    out.push({
+      flag,
+      value: m[3] || "",
+      required: !m[1],
+    });
+  }
+  return out;
+}
+
+function cliLeaf(cmd, usage, note, example, file, line) {
+  return {
+    id: cmd.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase(),
+    cmd,
+    usage,
+    note,
+    example,
+    flags: parseFlagsFromUsage(usage),
+    file,
+    line,
+  };
+}
+
 const CLI_SUBTREE = {
   call: {
-    group: "收发与平台动作",
+    group: "收发消息与执行平台动作",
     children: [
-      { cmd: "call send <scopeKey>", flags: "--text <msg> --image <path> --file <path> --json", note: "主动发文本/图片/本地文件（可重复传 --image / --file）", file: "src/cli/call-cmds.ts", line: 169 },
-      { cmd: "call reply <scopeKey>", flags: "--to <eventId> --text <msg>", note: "沿原消息 ID 引用回复", file: "src/cli/call-cmds.ts", line: 91 },
-      { cmd: "call <action> <scopeKey>", flags: "--args '<json>'", note: "直接调平台统一动作（github.pr.files / message.edit 等）", file: "src/cli/call-cmds.ts", line: 265 },
+      cliLeaf(
+        "call send <scopeKey>",
+        "penguin world call send <scopeKey> [--text <msg>] [--image <path>] [--file <path>] [--markdown|--no-markdown] [--session <id>] [--json]",
+        "向任意群聊或私聊主动发送文本、图片或本地文件（--image / --file 可重复传多个）",
+        'penguin world call send qq/1906706705/group/8821 --text "最新图表" --image ./chart.png --file ./report.pdf',
+        "src/cli/call-cmds.ts",
+        182,
+      ),
+      cliLeaf(
+        "call reply <scopeKey>",
+        "penguin world call reply <scopeKey> --to <eventId> --text <msg> [--markdown|--no-markdown] [--session <id>] [--json]",
+        "沿原消息 ID 引用回复到指定群聊或评论线程",
+        'penguin world call reply qq/1906706705/group/8821 --to msg_101 --text "已核对完毕"',
+        "src/cli/call-cmds.ts",
+        103,
+      ),
+      cliLeaf(
+        "call <action> <scopeKey>",
+        "penguin world call <action> <scopeKey> [--args '<json>'] [--event <id>] [--json]",
+        "直接调用平台原子动作（如 github.pr.files / github.pr.checks / message.edit / discord.commands.sync）",
+        'penguin world call github.pr.files github/bot/repo/org/app/pr/42 --json',
+        "src/cli/call-cmds.ts",
+        276,
+      ),
     ],
   },
   history: {
-    group: "历史与增量游标",
+    group: "查看群聊、历史与增量游标",
     children: [
-      { cmd: "history <scopeKey>", flags: "--limit N --after-seq <n> --json", note: "拉远端/本机消息；加 --json 返回入站附件本机 localPath", file: "src/cli/history-cursor-cmds.ts", line: 118 },
+      cliLeaf(
+        "history <scopeKey>",
+        "penguin world history <scopeKey> [--limit N] [--since <ms>] [--since-seq <n>] [--before-seq <n>] [--json]",
+        "拉取远端或本机历史消息；加 --json 可直接拿到入站图片/文件的本机落盘路径 attachments[].localPath",
+        "penguin world history qq/1906706705/group/8821 --limit 30 --json",
+        "src/cli/history-cursor-cmds.ts",
+        129,
+      ),
     ],
   },
   ls: {
-    group: "历史与增量游标",
+    group: "查看群聊、历史与增量游标",
     children: [
-      { cmd: "ls [scopeKey]", flags: "--json", note: "列出机器人与空间；传 scopeKey 展示能力矩阵", file: "src/cli/history-cursor-cmds.ts", line: 29 },
+      cliLeaf(
+        "ls [scopeKey]",
+        "penguin world ls [scopeKey] [--json]",
+        "不传参数列出全部机器人与群聊；传 scopeKey 打印该空间的完整能力矩阵与绑定状态",
+        "penguin world ls qq/1906706705/group/8821",
+        "src/cli/history-cursor-cmds.ts",
+        36,
+      ),
     ],
   },
   cursor: {
-    group: "历史与增量游标",
+    group: "查看群聊、历史与增量游标",
     children: [
-      { cmd: "cursor get <consumer> <scopeKey>", flags: "--json", note: "读取上次消费水位线（默认 0）", file: "src/cli/history-cursor-cmds.ts", line: 165 },
-      { cmd: "cursor set <consumer> <scopeKey>", flags: "--seq <n>", note: "送达成功后再推进游标，保证幂等不漏读", file: "src/cli/history-cursor-cmds.ts", line: 165 },
+      cliLeaf(
+        "cursor ls",
+        "penguin world cursor ls [--consumer <c>] [--scope <scopeKey>] [--json]",
+        "列出所有已保存的消费进度游标",
+        "penguin world cursor ls --consumer daily-digest",
+        "src/cli/history-cursor-cmds.ts",
+        177,
+      ),
+      cliLeaf(
+        "cursor get <consumer> <scopeKey>",
+        "penguin world cursor get <consumer> <scopeKey> [--json]",
+        "读取某任务上次读到哪条消息（未设置默认返回 0）",
+        "penguin world cursor get daily-digest qq/1906706705/group/8821 --json",
+        "src/cli/history-cursor-cmds.ts",
+        223,
+      ),
+      cliLeaf(
+        "cursor set <consumer> <scopeKey>",
+        "penguin world cursor set <consumer> <scopeKey> --seq <n> [--meta '<json>'] [--json]",
+        "确认汇总送达后再推进游标，确保定时任务幂等不重复、不漏读",
+        "penguin world cursor set daily-digest qq/1906706705/group/8821 --seq 1820",
+        "src/cli/history-cursor-cmds.ts",
+        304,
+      ),
+      cliLeaf(
+        "cursor rm <consumer> <scopeKey>",
+        "penguin world cursor rm <consumer> <scopeKey> [--json]",
+        "清除指定任务的消费游标",
+        "penguin world cursor rm daily-digest qq/1906706705/group/8821",
+        "src/cli/history-cursor-cmds.ts",
+        361,
+      ),
     ],
   },
   auth: {
-    group: "接入与安全治理",
+    group: "机器人接入、绑定与安全治理",
     children: [
-      { cmd: "auth status / set / owners / claim", flags: "--prompt --group-join-policy discover_only", note: "0o600 录入密钥、测试连接与本机认主", file: "src/cli/auth-cmds.ts", line: 1 },
+      cliLeaf(
+        "auth status",
+        "penguin world auth status [--json]",
+        "检查所有已配置机器人账号的连接状态与在线情况",
+        "penguin world auth status",
+        "src/cli/auth-cmds.ts",
+        39,
+      ),
+      cliLeaf(
+        "auth start <platform>",
+        "penguin world auth start <platform> [--json]",
+        "启动指定平台（qq / feishu / discord / telegram / github / wechat）的交互式接入指引",
+        "penguin world auth start feishu",
+        "src/cli/auth-cmds.ts",
+        101,
+      ),
+      cliLeaf(
+        "auth login <qq|wechat> --qr",
+        "penguin world auth login <qq|wechat> --qr [--session <id>] [--no-wait] [--timeout-sec <n>] [--json]",
+        "在终端输出二维码扫码直连 QQ 或微信通道",
+        "penguin world auth login wechat --qr --timeout-sec 180",
+        "src/cli/auth-qr.ts",
+        126,
+      ),
+      cliLeaf(
+        "auth onetime <platform>",
+        "penguin world auth onetime <platform> [--json]",
+        "生成 5 分钟一次性本机安全表单链接用于录入密钥（避免明文进终端历史）",
+        "penguin world auth onetime discord",
+        "src/cli/auth-cmds.ts",
+        163,
+      ),
+      cliLeaf(
+        "auth set <platform>",
+        "penguin world auth set <platform> [--prompt] [--bot-id <id>] [--label <name>] [--agent <id>] [--app-id <id>] [--app-secret <sec>] [--token <tok>] [--bot-token <tok>] [--installation-id <id>] [--private-key-path <path>] [--repos <a/b,c/d>] [--granularity per_channel|per_account] [--group-join-policy discover_only|auto_session] [--json]",
+        "通过 --prompt 安全交互写入平台密钥（0o600 落盘）并配置建群默认策略",
+        'penguin world auth set github --prompt --installation-id 123456 --private-key-path ./app.pem --repos org/app',
+        "src/cli/auth-cmds.ts",
+        349,
+      ),
+      cliLeaf(
+        "auth owners",
+        "penguin world auth owners [--json]",
+        "列出私聊过机器人、等待本机确认的候选首位主人",
+        "penguin world auth owners",
+        "src/cli/auth-cmds.ts",
+        465,
+      ),
+      cliLeaf(
+        "auth claim-owner",
+        "penguin world auth claim-owner <platform> <botId> <senderId> [--label <name>] [--no-bind] [--json]",
+        "在本机认领首位授权主人（仅允许本机执行，杜绝远端冒领）",
+        'penguin world auth claim-owner qq 1906706705 U_OWNER_01 --label "主人"',
+        "src/cli/auth-cmds.ts",
+        516,
+      ),
     ],
   },
   binding: {
-    group: "接入与安全治理",
+    group: "机器人接入、绑定与安全治理",
     children: [
-      { cmd: "binding ls / set / rm", flags: "--on mention|all|off --retain-history --offline-catchup", note: "管理空间到会话的绑定、历史留存与离线策略", file: "src/cli/binding-cmds.ts", line: 1 },
+      cliLeaf(
+        "binding ls",
+        "penguin world binding ls [--json]",
+        "查看所有群聊/私聊/PR 到 AI 会话的绑定规则",
+        "penguin world binding ls",
+        "src/cli/binding-cmds.ts",
+        99,
+      ),
+      cliLeaf(
+        "binding set",
+        "penguin world binding set --scope <scopeKey> --session <sessionId> [--name <name>] [--on off|mention|all] [--back off|reply|send] [--emit final|each] [--observe] [--split] [--markdown] [--retain-history] [--allow-proactive-tool|--no-allow-proactive-tool] [--sync-desktop-output|--no-sync-desktop-output] [--offline-catchup skip_to_now|digest_batch|replay_recent] [--inbound-filter <name>] [--outbound-filter <name>] [--json]",
+        "配置单群接收模式（off/mention/all）、回复方式、本机历史留存、离线补拉与过滤脚本",
+        "penguin world binding set --scope qq/1906706705/group/8821 --session sess_main --on mention --retain-history --offline-catchup skip_to_now",
+        "src/cli/binding-cmds.ts",
+        309,
+      ),
+      cliLeaf(
+        "binding rm <name>",
+        "penguin world binding rm <name> [--purge-history] [--json]",
+        "解除指定群的会话绑定（加 --purge-history 可同步清空该群本机历史）",
+        "penguin world binding rm qq-group-8821",
+        "src/cli/binding-cmds.ts",
+        403,
+      ),
     ],
   },
   approvals: {
-    group: "接入与安全治理",
+    group: "机器人接入、绑定与安全治理",
     children: [
-      { cmd: "approvals ls / approve / reject", flags: "<approvalId>", note: "本机终端审批 PR 合并、跨群共享或外发文件", file: "src/cli/approvals-cmds.ts", line: 1 },
+      cliLeaf(
+        "approvals ls",
+        "penguin world approvals ls [--status pending|approved|rejected] [--json]",
+        "查看待审批的高危请求（合并 PR、跨群传数据、发本地文件等）",
+        "penguin world approvals ls --status pending",
+        "src/cli/approvals-cmds.ts",
+        143,
+      ),
+      cliLeaf(
+        "approvals approve <id>",
+        "penguin world approvals approve <id> [--version <n>] [--note <text>] [--json]",
+        "在终端批准指定高危操作并立刻触发真实执行",
+        'penguin world approvals approve apr_9f2a --note "CI 全绿，同意合入"',
+        "src/cli/approvals-cmds.ts",
+        144,
+      ),
+      cliLeaf(
+        "approvals reject <id>",
+        "penguin world approvals reject <id> [--version <n>] [--note <text>] [--json]",
+        "拒绝指定高危操作并通知发起会话",
+        'penguin world approvals reject apr_9f2a --note "先补单测再合"',
+        "src/cli/approvals-cmds.ts",
+        145,
+      ),
     ],
   },
   security: {
-    group: "接入与安全治理",
+    group: "机器人接入、绑定与安全治理",
     children: [
-      { cmd: "security get / set", flags: "chat_only | web_readonly | workspace_readonly", note: "调整普通群成员工具沙箱策略", file: "src/cli/security-cmds.ts", line: 1 },
+      cliLeaf(
+        "security get <account>",
+        "penguin world security get <accountName> [--json]",
+        "查看指定机器人账号当前的普通群成员安全沙箱策略",
+        "penguin world security get qq-main",
+        "src/cli/security-cmds.ts",
+        309,
+      ),
+      cliLeaf(
+        "security set <account>",
+        "penguin world security set <accountName> --policy chat_only|web_readonly|workspace_readonly|inherit [--json]",
+        "切换普通群友可用工具范围（默认 chat_only，可按需切为仅安全联网检索 web_readonly）",
+        "penguin world security set qq-main --policy web_readonly",
+        "src/cli/security-cmds.ts",
+        310,
+      ),
     ],
   },
   controllers: {
-    group: "接入与安全治理",
+    group: "机器人接入、绑定与安全治理",
     children: [
-      { cmd: "controllers ls / add / rm", flags: "<account> <senderId>", note: "管理账号级授权控制人名单", file: "src/cli/security-cmds.ts", line: 1 },
+      cliLeaf(
+        "controllers ls <account>",
+        "penguin world controllers ls <accountName> [--json]",
+        "查看指定机器人账号的授权主人/控制人名单",
+        "penguin world controllers ls qq-main",
+        "src/cli/security-cmds.ts",
+        185,
+      ),
+      cliLeaf(
+        "controllers grant <account> <senderId>",
+        "penguin world controllers grant <accountName> <senderId> [--label <name>] [--scope <scopeKey>] [--chat <label>] [--json]",
+        "授予指定成员该账号的控制人权限",
+        'penguin world controllers grant qq-main U_DEV_02 --label "协作者"',
+        "src/cli/security-cmds.ts",
+        186,
+      ),
+      cliLeaf(
+        "controllers revoke <account> <senderId>",
+        "penguin world controllers revoke <accountName> <senderId> [--json]",
+        "撤销指定成员的控制人权限",
+        "penguin world controllers revoke qq-main U_DEV_02",
+        "src/cli/security-cmds.ts",
+        187,
+      ),
     ],
   },
   ext: {
-    group: "扩展与过滤自动化",
+    group: "群聊扩展插件与消息过滤",
     children: [
-      { cmd: "ext ls / run / test / logs / import", flags: "<name> --json", note: "管理零凭据常驻扩展、沙箱试跑与 GitHub 导入", file: "src/cli/ext-cmds.ts", line: 1 },
+      cliLeaf("ext ls", "penguin world ext ls [--scope <scopeKey>] [--json]", "列出已安装的常驻扩展及启停/沙箱状态", "penguin world ext ls", "src/cli/ext-cmds.ts", 83),
+      cliLeaf("ext create <name>", "penguin world ext create <name> [--template <id>] [--scope <scopeKey>] [--title <t>] [--mode standard|restricted] [--disabled] [--json]", "新建一个零凭据常驻扩展骨架", "penguin world ext create checkin --mode restricted", "src/cli/ext-cmds.ts", 173),
+      cliLeaf("ext read / save <name>", "penguin world ext save <name> --file <path> [--scope <scopeKey>] [--note <n>] [--mode standard|restricted] [--json]", "读取或提交更新扩展源码并自动生成版本快照", 'penguin world ext save checkin --file ./checkin.mjs --note "新增连续签到"', "src/cli/ext-cmds.ts", 273),
+      cliLeaf("ext test <name>", "penguin world ext test <name> [--text <t>] [--kind <k>] [--sub-type <st>] [--scope <scopeKey>] [--outbound-text <t>] [--schedule <id>] [--json]", "在内存临时沙箱里模拟试跑扩展，零副作用不发群", 'penguin world ext test checkin --text "/签到" --json', "src/cli/ext-cmds.ts", 345),
+      cliLeaf("ext run <commandText>", "penguin world ext run <commandText> [--scope <scopeKey>] [--name <extName>] [--deliver] [--json]", "直接从终端触发一条扩展斜杠指令（加 --deliver 同步发回群）", 'penguin world ext run "/群梳理 24" --scope qq/1906706705/group/8821', "src/cli/ext-cmds.ts", 745),
+      cliLeaf("ext toggle / mode <name>", "penguin world ext mode <name> standard|restricted [--json]", "启停扩展或切换 standard / restricted 沙箱权限级别", "penguin world ext toggle checkin --on", "src/cli/ext-cmds.ts", 555),
+      cliLeaf("ext import <file|url>", "penguin world ext import <file|url> [--inspect-only] [--scopes s1,s2] [--overwrite] [--json]", "从本地包或个人 GitHub 仓库体检并安全导入扩展", "penguin world ext import https://github.com/SXP-Simon/penguin-world-extensions/tree/main/extensions/group-digest --inspect-only", "src/cli/ext-pkg-cmds.ts", 698),
+      cliLeaf("ext export <name>", "penguin world ext export <name> [--format json|zip] [--out <path>] [--json]", "将多文件扩展打包导出为 JSON 或 ZIP 分享给他人", "penguin world ext export group-digest --format zip --out ./group-digest.zip", "src/cli/ext-pkg-cmds.ts", 615),
+      cliLeaf("ext kv / data / config / logs", "penguin world ext kv <name> [--scope <scopeKey>] [--prefix <p>] [--limit <n>] [--json]", "查看扩展的本群 KV 数据、落盘文件、配置 JSON 与运行日志", "penguin world ext logs group-digest --limit 20", "src/cli/ext-cmds.ts", 690),
+      cliLeaf("ext revisions / rollback", "penguin world ext rollback <name> <rev> [--json]", "查看扩展历史版本快照并一键回滚到健康版本", "penguin world ext revisions group-digest --limit 10", "src/cli/ext-cmds.ts", 511),
+      cliLeaf("ext scope-policy <name>", "penguin world ext scope-policy <name> --mode <all|only|except> [--scopes s1,s2] [--json]", "精细控制某个扩展只在哪些群生效或排除哪些群", "penguin world ext scope-policy group-digest --mode only --scopes qq/1906706705/group/8821", "src/cli/ext-pkg-cmds.ts", 529),
     ],
   },
   filter: {
-    group: "扩展与过滤自动化",
+    group: "群聊扩展插件与消息过滤",
     children: [
-      { cmd: "filter ls / test / revisions / rollback / sync", flags: "<name>", note: "双向过滤脚本试跑、SHA-256 快照回滚与目录同步", file: "src/cli/filter-cmds.ts", line: 1 },
+      cliLeaf("filter ls / presets", "penguin world filter ls [--direction inbound|outbound] [--binding <name>] [--scope <scopeKey>] [--json]", "查看当前入站/出站过滤规则与内置零代码预设", "penguin world filter presets", "src/cli/filter-cmds.ts", 50),
+      cliLeaf("filter set <name>", "penguin world filter set <name> --scope <scopeKey|*> --kind debounce|command [--direction inbound|outbound] [--on-error drop|dispatch|send] [--window-ms <n>] [--command <cmd>] [--json]", "配置 3 秒连发防抖合并或外部入站/出站脱敏过滤脚本", "penguin world filter set burst3s --scope '*' --kind debounce --window-ms 3000", "src/cli/filter-cmds.ts", 251),
+      cliLeaf("filter test <name>", "penguin world filter test <name> [--event <id>] [--scope <scopeKey>] [--json-sample '<json>'] [--json]", "在无密钥隔离沙箱里干跑测试过滤脚本", 'penguin world filter test redact --json-sample \'{"text":"token=abc"}\'', "src/cli/filter-revision-cmds.ts", 61),
+      cliLeaf("filter revisions / rollback / sync", "penguin world filter sync <dir> [--scope <scopeKey>] [--direction inbound|outbound] [--json]", "查看 SHA-256 快照、原子回滚或把本地 *.mjs 目录批量体检同步", "penguin world filter sync ./world-filters --direction outbound", "src/cli/filter-revision-cmds.ts", 263),
+      cliLeaf("filter rm <name>", "penguin world filter rm <name> [--json]", "删除指定过滤规则", "penguin world filter rm burst3s", "src/cli/filter-cmds.ts", 347),
     ],
   },
   handover: {
-    group: "运行与并发控制",
+    group: "并发工作树与对话控制",
     children: [
-      { cmd: "handover <scopeKey>", flags: "--prompt '<task>'", note: "派生隔离 Git Worktree 后台 Worker 并建立精确绑定", file: "src/cli/worker-cmds.ts", line: 1 },
+      cliLeaf("handover <scopeKey>", "penguin world handover <scopeKey> [--session <id>] [--title <t>] [--release] [--json]", "为复杂任务或 PR 派生隔离 Git Worktree 后台 Worker（加 --release 完成后摘绑回收）", "penguin world handover github/bot/repo/org/app/pr/42 --title 'Fix empty state'", "src/cli/worker-cmds.ts", 198),
     ],
   },
   workers: {
-    group: "运行与并发控制",
+    group: "并发工作树与对话控制",
     children: [
-      { cmd: "workers ls / stop", flags: "--json", note: "查看或终止后台 Worktree Worker", file: "src/cli/worker-cmds.ts", line: 1 },
+      cliLeaf("workers ls", "penguin world workers ls [--scope <scopeKey>] [--status running|completed|failed|awaiting_human] [--json]", "列出当前所有后台 Worktree Worker 的运行状态", "penguin world workers ls --status running", "src/cli/worker-cmds.ts", 300),
+      cliLeaf("workers status <sessionId>", "penguin world workers status <sessionId> [--json]", "查看单个后台 Worker 的执行详情与关联 PR", "penguin world workers status sess_w42", "src/cli/worker-cmds.ts", 388),
     ],
   },
   stop: {
-    group: "运行与并发控制",
+    group: "并发工作树与对话控制",
     children: [
-      { cmd: "stop <scopeKey>", flags: "", note: "立即中止当前会话活跃轮次并清空排队", file: "src/cli/ops-cmds.ts", line: 1 },
+      cliLeaf("stop <scopeKey>", "penguin world stop <scopeKey> [--session <id>] [--reason <text>] [--json]", "立刻中止该群正在运行的 AI 轮次并清空排队", "penguin world stop qq/1906706705/group/8821", "src/cli/ops-cmds.ts", 72),
     ],
   },
   relay: {
-    group: "运行与并发控制",
+    group: "并发工作树与对话控制",
     children: [
-      { cmd: "relay <from> <to>", flags: "--text <msg>", note: "跨会话传递消息与上下文", file: "src/cli/ops-cmds.ts", line: 1 },
+      cliLeaf("relay <fromScope> <toScope>", "penguin world relay <fromScopeKey> <toScopeKey> [--force] [--json]", "在两个空间绑定的会话之间转发上下文", "penguin world relay qq/bot/group/1 feishu/bot/group/2", "src/cli/ops-cmds.ts", 140),
     ],
   },
   ask: {
-    group: "运行与并发控制",
+    group: "并发工作树与对话控制",
     children: [
-      { cmd: "ask <scopeKey>", flags: "--question <q> --options a,b", note: "向群/私聊发起 2–4 选项交互提问卡", file: "src/cli/ops-cmds.ts", line: 1 },
+      cliLeaf("ask <scopeKey>", "penguin world ask <scopeKey> --question <text> --options <a,b,c> [--session <id>] [--timeout-sec <n>] [--json]", "向指定群或私聊发起 2–4 个选项的交互提问卡并等待答复", 'penguin world ask feishu/bot/group/2 --question "下午是否发布？" --options "发布,延后"', "src/cli/ops-cmds.ts", 219),
     ],
   },
   explain: {
-    group: "运行与并发控制",
+    group: "并发工作树与对话控制",
     children: [
-      { cmd: "explain <scopeKey>", flags: "--json", note: "无副作用预演路由命中原因与动作可用性", file: "src/cli/ops-cmds.ts", line: 1 },
+      cliLeaf("explain", "penguin world explain [--preset <p>] [--scope <scopeKey>] [--text <text>] [--mention] [--json]", "无副作用预演某条模拟消息会命中哪条绑定、被拦截还是唤醒 AI", 'penguin world explain --scope qq/1906706705/group/8821 --text "你好" --mention', "src/cli/ops-cmds.ts", 399),
     ],
   },
-  status: { group: "接入与安全治理", children: [] },
-  sessions: { group: "运行与并发控制", children: [] },
-  guide: { group: "接入与安全治理", children: [] },
+  status: {
+    group: "机器人接入、绑定与安全治理",
+    children: [
+      cliLeaf("status", "penguin world status [--json]", "查看 World 服务在线状态、已连接机器人数量与健康概览", "penguin world status --json", "src/cli/ops-cmds.ts", 36),
+    ],
+  },
+  sessions: {
+    group: "并发工作树与对话控制",
+    children: [
+      cliLeaf("sessions", "penguin world sessions [--account <name>] [--json]", "列出当前与外部群聊关联的全部 Penguin 会话", "penguin world sessions", "src/cli/ops-cmds.ts", 319),
+    ],
+  },
+  guide: {
+    group: "机器人接入、绑定与安全治理",
+    children: [
+      cliLeaf("guide [topic]", "penguin world guide [onboarding|multi_group|group_timing|router_worker|cli_atoms] [--json]", "在终端打印内置的场景化接入与协作配方", "penguin world guide onboarding", "src/cli/security-cmds.ts", 466),
+    ],
+  },
 };
 
 const cliCommands = [];

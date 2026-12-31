@@ -33,6 +33,19 @@ test("Atlas contracts, tools, routes, CLI, tables, and defaults are populated", 
   assert.ok(atlas.agentTools.length >= 19);
   assert.ok(atlas.httpRoutes.length >= 50);
   assert.ok(atlas.cliCommands.length >= 15);
+  let totalCliLeaves = 0;
+  for (const c of atlas.cliCommands) {
+    assert.ok(Array.isArray(c.children) && c.children.length >= 1, `cli children for ${c.name}`);
+    for (const ch of c.children) {
+      totalCliLeaves++;
+      assert.ok(typeof ch.id === "string" && ch.id.length > 0, `id for ${ch.cmd}`);
+      assert.ok(typeof ch.usage === "string" && ch.usage.startsWith("penguin world "), `usage for ${ch.cmd}`);
+      assert.ok(typeof ch.example === "string" && ch.example.startsWith("penguin world "), `example for ${ch.cmd}`);
+      assert.ok(Array.isArray(ch.flags), `flags array for ${ch.cmd}`);
+      assert.ok(typeof ch.file === "string" && ch.line >= 1, `source for ${ch.cmd}`);
+    }
+  }
+  assert.ok(totalCliLeaves >= 45, `expected >= 45 CLI leaf commands, got ${totalCliLeaves}`);
   assert.ok(atlas.sqliteTables.length >= 20);
   assert.equal(atlas.platforms.length, 6);
   assert.ok(atlas.safetyDefaults.length >= 9);

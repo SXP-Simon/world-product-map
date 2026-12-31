@@ -25,6 +25,7 @@ const state = {
   agentMd: "",
   treeMode: "cli", // cli | tools | http | ports
   treeQuery: "",
+  selectedCliLeaf: null,
   seqId: SEQUENCE_SCENARIOS[0].id,
   seqVariantByScenario: {
     "group-modes": "mention",
@@ -80,8 +81,9 @@ function renderHero() {
     )
     .join("");
 
+  const totalCliLeaves = state.atlas.cliCommands.reduce((s, c) => s + (c.children?.length || 0), 0);
   $("statPills").innerHTML = [
-    `<strong>${stats.cliCommands}</strong> 条命令`,
+    `<strong>${totalCliLeaves}</strong> 条子命令`,
     `<strong>${stats.agentTools}</strong> 个工具`,
     `<strong>${stats.httpRoutes}</strong> 条接口`,
   ]
@@ -90,7 +92,12 @@ function renderHero() {
 }
 
 function renderTree() {
-  $("treeStage").innerHTML = renderInterfaceTree(state.atlas, state.treeMode, state.treeQuery);
+  $("treeStage").innerHTML = renderInterfaceTree(
+    state.atlas,
+    state.treeMode,
+    state.treeQuery,
+    state.selectedCliLeaf,
+  );
   const input = $("treeFilterInput");
   if (input) {
     input.addEventListener("input", (e) => {
@@ -171,6 +178,20 @@ function buildSearchIndex() {
   const items = [];
   for (const c of state.atlas.cliCommands) {
     items.push({ kind: "CLI", title: c.command, sub: c.summary, action: () => state.drawer.openCli(c.name) });
+    for (const ch of c.children || []) {
+      const fl = Array.isArray(ch.flags) ? ch.flags.map((f) => f.flag).join(" ") : "";
+      items.push({
+        kind: "CLI 子命令",
+        title: `penguin world ${ch.cmd}`,
+        sub: `${ch.note}${fl ? ` · ${fl}` : ""}`,
+        action: () => {
+          state.treeMode = "cli";
+          state.selectedCliLeaf = ch.id;
+          renderTree();
+          $("interface-tree").scrollIntoView({ behavior: "smooth" });
+        },
+      });
+    }
   }
   for (const t of state.atlas.agentTools) {
     items.push({ kind: "工具", title: t.name, sub: `${t.quadrant} · ${t.description}`, action: () => state.drawer.openTool(t.name) });
@@ -330,6 +351,36 @@ function bindEvents() {
     if (treeBtn) {
       state.treeMode = treeBtn.dataset.treeMode;
       renderTree();
+      return;
+    }
+
+    const cliLeafBtn = t.closest("[data-select-cli-leaf]");
+    if (cliLeafBtn) {
+      state.selectedCliLeaf = cliLeafBtn.dataset.selectCliLeaf;
+      renderTree();
+      return;
+    }
+
+    const cliResetBtn = t.closest("[data-cli-reset]");
+    if (cliResetBtn) {
+      state.selectedCliLeaf = null;
+      renderTree();
+      return;
+    }
+
+    const copyBtn = t.closest("[data-copy-text]");
+    if (copyBtn) {
+      const text = copyBtn.dataset.copyText || "";
+      const span = copyBtn.querySelector("span");
+      const orig = span ? span.textContent : null;
+      navigator.clipboard?.writeText(text).then(() => {
+        copyBtn.classList.add("copied");
+        if (span) span.textContent = "已复制 ✓";
+        setTimeout(() => {
+          copyBtn.classList.remove("copied");
+          if (span && orig !== null) span.textContent = orig;
+        }, 1500);
+      }).catch(() => {});
       return;
     }
 

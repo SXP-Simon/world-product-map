@@ -231,19 +231,29 @@ export function createDrawerController(atlas) {
         ${
           kids.length
             ? `<div class="drawer-sec">
-                <h4>常用子命令与参数</h4>
+                <h4>完整子命令与参数（${kids.length} 条）</h4>
                 <div class="drawer-files">
                   ${kids
-                    .map(
-                      (k) => `<div class="drawer-file-card">
+                    .map((k) => {
+                      const flagItems = Array.isArray(k.flags)
+                        ? k.flags.map((f) => `${f.flag}${f.value ? ` ${f.value}` : ""}`)
+                        : k.flags
+                          ? [String(k.flags)]
+                          : [];
+                      return `<div class="drawer-file-card">
                         <div class="drawer-file-top">
                           <code>penguin world ${esc(k.cmd)}</code>
                           <a href="${esc(ghLink(atlas, k.file, k.line))}" target="_blank" rel="noopener noreferrer">L${k.line} ↗</a>
                         </div>
-                        ${k.flags ? `<div class="drawer-exports"><code>${esc(k.flags)}</code></div>` : ""}
                         <div class="drawer-file-role">${esc(k.note)}</div>
-                      </div>`,
-                    )
+                        ${
+                          flagItems.length
+                            ? `<div class="drawer-exports">${flagItems.map((fl) => `<code>${esc(fl)}</code>`).join("")}</div>`
+                            : ""
+                        }
+                        ${k.example ? `<pre class="code-snippet" style="margin-top:6px"><code>$ ${esc(k.example)}</code></pre>` : ""}
+                      </div>`;
+                    })
                     .join("")}
                 </div>
               </div>`

@@ -755,49 +755,268 @@ const PLAIN_TRUST = {
   "local_desktop 认主": "仅本机桌面可认主",
 };
 
-function buildCliTreeHtml(atlas, q) {
-  const groups = groupBy(atlas.cliCommands, (c) => c.group || "其他");
+const CLI_QUICKSTART_STEPS = [
+  {
+    leafId: "auth-status",
+    cmd: "penguin world auth status",
+    comment: "查看 6 平台机器人在线状态（未接入可运行 auth start / auth login --qr）",
+  },
+  {
+    leafId: "ls-scopekey",
+    cmd: "penguin world ls",
+    comment: "列出已自动发现的群聊与频道，复制目标 scopeKey",
+  },
+  {
+    leafId: "binding-set",
+    cmd: "penguin world binding set --scope qq/1906706705/group/8821 --session sess_main --on mention --retain-history",
+    comment: "将单群设为「仅 @ 唤醒 + 留存本机历史」，省开销且保留上下文",
+  },
+  {
+    leafId: "history-scopekey",
+    cmd: "penguin world history qq/1906706705/group/8821 --limit 30 --json",
+    comment: "拉取消息历史；JSON 中直接返回群友发来图片/文件的本机路径 localPath",
+  },
+  {
+    leafId: "call-send-scopekey",
+    cmd: 'penguin world call send qq/1906706705/group/8821 --text "最新图表" --image ./chart.png --file ./report.pdf',
+    comment: "主动投递本地图片与文件（--image / --file 可多次传入）",
+  },
+  {
+    leafId: "approvals-ls",
+    cmd: "penguin world approvals ls --status pending",
+    comment: "查看并审批高危请求（合并 PR、跨群传数据、发敏感文件等）",
+  },
+];
+
+function formatCliFlagsText(flags) {
+  if (!Array.isArray(flags)) return String(flags || "");
+  return flags.map((f) => `${f.flag}${f.value ? ` ${f.value}` : ""}`).join(" ");
+}
+
+function highlightCliLine(raw) {
+  // Subtle Mingle-style restrained syntax tinting on already-escaped command strings
+  const safe = esc(raw);
+  return safe
+    .replace(/(&quot;[^&]*?&quot;|'[^']*?')/g, '<span class="tc-str">$1</span>')
+    .replace(/(^|\s)(--[a-z0-9-]+(?:\|--[a-z0-9-]+)*)/gi, '$1<span class="tc-flag">$2</span>')
+    .replace(/(&lt;[^&]+?&gt;)/g, '<span class="tc-arg">$1</span>');
+}
+
+function findCliLeafById(atlas, leafId) {
+  if (!leafId) return null;
+  for (const parent of atlas.cliCommands) {
+    for (const child of parent.children || []) {
+      if (child.id === leafId) return { parent, leaf: child };
+    }
+  }
+  return null;
+}
+
+function renderCliTerminalCard(atlas, selectedLeafId) {
+  const totalLeaves = atlas.cliCommands.reduce((sum, c) => sum + (c.children?.length || 0), 0);
+  const found = findCliLeafById(atlas, selectedLeafId);
+
+  if (!found) {
+    const allScript = CLI_QUICKSTART_STEPS.map((s) => `# ${s.comment}\n${s.cmd}`).join("\n\n");
+    return `<aside class="term-card" aria-label="CLI 终端上手示例">
+      <div class="term-head">
+        <div class="term-head-left">
+          <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-title">6 步终端上手 · 从接入到收发文件</span>
+        </div>
+        <button type="button" class="term-copy-btn" data-copy-text="${esc(allScript)}">
+          ${glyph("copy", 13)}<span>复制全部</span>
+        </button>
+      </div>
+      <div class="term-body">
+        ${CLI_QUICKSTART_STEPS.map(
+          (st, i) => `<div class="term-step-row">
+            <button type="button" class="term-step-main" data-select-cli-leaf="${esc(st.leafId)}">
+              <div class="term-cmd-line"><span class="tc-prompt">$</span><code>${highlightCliLine(st.cmd)}</code></div>
+              <div class="term-comment-line"># ${i + 1}. ${esc(st.comment)}</div>
+            </button>
+            <button type="button" class="term-mini-copy" data-copy-text="${esc(st.cmd)}" title="复制此命令" aria-label="复制此命令">
+              ${glyph("copy", 13)}
+            </button>
+          </div>`,
+        ).join("")}
+      </div>
+      <div class="term-foot">
+        <span>点击任意一行或左侧 ${totalLeaves} 条子命令，右侧展开完整语法与参数表</span>
+      </div>
+    </aside>`;
+  }
+
+  const { parent, leaf } = found;
+  const flags = Array.isArray(leaf.flags) ? leaf.flags : [];
+  const requiredCount = flags.filter((f) => f.required).length;
+
+  return `<aside class="term-card" aria-label="命令详情：${esc(leaf.cmd)}">
+    <div class="term-head">
+      <div class="term-head-left">
+        <button type="button" class="term-back-btn" data-cli-reset="1" title="返回 6 步总览">
+          ${glyph("arrowLeft", 13)}<span>6 步总览</span>
+        </button>
+        <span class="term-title-mono">${esc(leaf.cmd)}</span>
+      </div>
+      <button type="button" class="term-copy-btn" data-copy-text="${esc(leaf.example || leaf.usage)}">
+        ${glyph("copy", 13)}<span>复制示例</span>
+      </button>
+    </div>
+
+    <div class="term-scroll">
+      <div class="term-desc">${esc(leaf.note)}</div>
+
+      <div class="term-section">
+        <div class="term-sec-bar">
+          <span>运行示例</span>
+          <button type="button" class="term-inline-copy" data-copy-text="${esc(leaf.example)}">
+            ${glyph("copy", 12)}<span>复制</span>
+          </button>
+        </div>
+        <div class="term-code-box">
+          <div class="term-cmd-line"><span class="tc-prompt">$</span><code>${highlightCliLine(leaf.example)}</code></div>
+          <div class="term-comment-line"># ${esc(leaf.note)}</div>
+        </div>
+      </div>
+
+      <div class="term-section">
+        <div class="term-sec-bar">
+          <span>完整语法</span>
+          <button type="button" class="term-inline-copy" data-copy-text="${esc(leaf.usage)}">
+            ${glyph("copy", 12)}<span>复制</span>
+          </button>
+        </div>
+        <div class="term-code-box compact">
+          <div class="term-cmd-line"><code>${highlightCliLine(leaf.usage)}</code></div>
+        </div>
+      </div>
+
+      <div class="term-section">
+        <div class="term-sec-bar">
+          <span>参数与选项（${flags.length} 项${requiredCount ? ` · ${requiredCount} 必填` : ""}）</span>
+        </div>
+        ${
+          flags.length
+            ? `<div class="term-flag-list">
+                ${flags
+                  .map((f) => {
+                    const isEnum = f.value && f.value.includes("|") && !f.value.startsWith("<");
+                    const valHtml = isEnum
+                      ? `<span class="tf-enums">${f.value
+                          .split("|")
+                          .map((v) => `<code class="tf-enum">${esc(v)}</code>`)
+                          .join("")}</span>`
+                      : f.value
+                        ? `<code class="tf-val">${esc(f.value)}</code>`
+                        : `<span class="tf-bool">开关</span>`;
+                    return `<div class="term-flag-row">
+                      <code class="tf-name">${esc(f.flag)}</code>
+                      ${valHtml}
+                      <span class="tf-req ${f.required ? "req" : ""}">${f.required ? "必填" : "可选"}</span>
+                    </div>`;
+                  })
+                  .join("")}
+              </div>`
+            : `<div class="term-no-flags">该子命令无额外选项参数，直接传入位置参数即可。</div>`
+        }
+      </div>
+    </div>
+
+    <div class="term-foot">
+      <a href="${esc(ghLink(atlas, leaf.file, leaf.line))}" target="_blank" rel="noopener noreferrer">${esc(leaf.file.replace("src/", ""))}#L${leaf.line} ↗</a>
+      <button type="button" class="term-parent-link" data-open-cli="${esc(parent.name)}">查看 ${esc(parent.name)} 全部子命令 →</button>
+    </div>
+  </aside>`;
+}
+
+const CLI_GROUP_ORDER = [
+  "收发消息与执行平台动作",
+  "查看群聊、历史与增量游标",
+  "机器人接入、绑定与安全治理",
+  "群聊扩展插件与消息过滤",
+  "并发工作树与对话控制",
+];
+
+function buildCliTreeHtml(atlas, q, selectedLeafId) {
+  const groups = groupBy(atlas.cliCommands, (c) => c.group || "其他").sort((a, b) => {
+    const ia = CLI_GROUP_ORDER.indexOf(a[0]);
+    const ib = CLI_GROUP_ORDER.indexOf(b[0]);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+  const selectedParentName = findCliLeafById(atlas, selectedLeafId)?.parent?.name || null;
+
   const branchHtml = groups
     .map(([gName, cmds], idx) => {
-      const matchedCmds = cmds.filter(
-        (c) =>
-          !q ||
-          c.command.toLowerCase().includes(q) ||
-          c.summary.toLowerCase().includes(q) ||
-          (c.children || []).some((ch) => `${ch.cmd} ${ch.flags} ${ch.note}`.toLowerCase().includes(q)),
-      );
-      if (matchedCmds.length === 0) return "";
-      const isOpen = q.length > 0 || idx < 2;
+      const matchedEntries = cmds
+        .map((c) => {
+          const allKids = c.children || [];
+          const parentHit = !q || c.command.toLowerCase().includes(q) || c.summary.toLowerCase().includes(q);
+          const matchedKids = parentHit
+            ? allKids
+            : allKids.filter((ch) =>
+                `${ch.cmd} ${ch.usage} ${ch.note} ${ch.example} ${formatCliFlagsText(ch.flags)}`.toLowerCase().includes(q),
+              );
+          if (!parentHit && matchedKids.length === 0) return null;
+          return { cmd: c, kids: matchedKids };
+        })
+        .filter(Boolean);
+
+      if (matchedEntries.length === 0) return "";
+      const leafTotal = matchedEntries.reduce((s, e) => s + Math.max(1, e.kids.length), 0);
+      const containsSelected = matchedEntries.some((e) => e.cmd.name === selectedParentName);
+      const isOpen = q.length > 0 || containsSelected || idx < 2;
+
       return `<details class="tree-branch" ${isOpen ? "open" : ""}>
-        <summary><span class="tree-folder">${glyph("terminal", 14)} ${esc(gName)}</span><span class="tree-cnt">${matchedCmds.length} 条</span></summary>
+        <summary><span class="tree-folder">${glyph("terminal", 14)} ${esc(gName)}</span><span class="tree-cnt">${leafTotal} 条</span></summary>
         <ul class="tree-ul">
-          ${matchedCmds
-            .map((c) => {
-              const kids = c.children || [];
+          ${matchedEntries
+            .map(({ cmd: c, kids }) => {
+              if (kids.length === 1) {
+                const k = kids[0];
+                const isSel = k.id === selectedLeafId;
+                const flagCnt = Array.isArray(k.flags) ? k.flags.length : 0;
+                return `<li>
+                  <button type="button" class="cli-leaf-btn ${isSel ? "active" : ""}" data-select-cli-leaf="${esc(k.id)}">
+                    <div class="cli-leaf-top">
+                      <code><strong>${esc(k.cmd)}</strong></code>
+                      ${flagCnt ? `<span class="cli-flag-cnt">${flagCnt} 选项</span>` : ""}
+                    </div>
+                    <span class="cli-leaf-note">${esc(k.note)}</span>
+                  </button>
+                </li>`;
+              }
               return `<li>
-                <div class="tree-leaf">
-                  <button type="button" class="tree-node-btn" data-open-cli="${esc(c.name)}">
-                    <code><strong>${esc(c.command)}</strong></code>
+                <div class="cli-group-parent">
+                  <button type="button" class="cli-parent-head" data-open-cli="${esc(c.name)}">
+                    <code><strong>${esc(c.name)}</strong></code>
                     <span class="tree-note">${esc(c.summary)}</span>
                   </button>
                 </div>
-                ${
-                  kids.length > 0
-                    ? `<ul class="tree-ul sub">
-                        ${kids
-                          .map(
-                            (k) => `<li>
-                              <a class="tree-subleaf" href="${esc(ghLink(atlas, k.file, k.line))}" target="_blank" rel="noopener noreferrer">
-                                <code>${esc(k.cmd)}</code>
-                                ${k.flags ? `<code class="tree-flags">${esc(k.flags)}</code>` : ""}
-                                <span class="tree-note">${esc(k.note)}</span>
-                              </a>
-                            </li>`,
-                          )
-                          .join("")}
-                      </ul>`
-                    : ""
-                }
+                <ul class="tree-ul sub">
+                  ${kids
+                    .map((k) => {
+                      const isSel = k.id === selectedLeafId;
+                      const flagCnt = Array.isArray(k.flags) ? k.flags.length : 0;
+                      const primaryFlag = (Array.isArray(k.flags) ? k.flags : []).find((f) => f.flag !== "--json");
+                      const badgeHtml =
+                        k.cmd.length <= 22 && primaryFlag
+                          ? `<span class="cli-flag-preview">${esc(primaryFlag.flag)}${flagCnt > 2 ? ` +${flagCnt - 1}` : ""}</span>`
+                          : flagCnt
+                            ? `<span class="cli-flag-cnt">${flagCnt} 选项</span>`
+                            : "";
+                      return `<li>
+                        <button type="button" class="cli-leaf-btn sub ${isSel ? "active" : ""}" data-select-cli-leaf="${esc(k.id)}">
+                          <div class="cli-leaf-top">
+                            <code>${esc(k.cmd)}</code>
+                            ${badgeHtml}
+                          </div>
+                          <span class="cli-leaf-note">${esc(k.note)}</span>
+                        </button>
+                      </li>`;
+                    })
+                    .join("")}
+                </ul>
               </li>`;
             })
             .join("")}
@@ -807,7 +1026,14 @@ function buildCliTreeHtml(atlas, q) {
     .filter(Boolean)
     .join("");
 
-  return branchHtml || '<p class="tree-empty">没有找到匹配的 CLI 命令</p>';
+  return `<div class="cli-workbench">
+    <div class="cli-tree-col">
+      ${branchHtml || '<p class="tree-empty">没有找到匹配的 CLI 命令或参数</p>'}
+    </div>
+    <div class="cli-term-col">
+      ${renderCliTerminalCard(atlas, selectedLeafId)}
+    </div>
+  </div>`;
 }
 
 function buildToolsTreeHtml(atlas, q) {
@@ -929,27 +1155,33 @@ function buildPortsTreeHtml(atlas, q) {
   `;
 }
 
-export function renderInterfaceTree(atlas, treeMode, query) {
+export function renderInterfaceTree(atlas, treeMode, query, selectedCliLeaf = null) {
   const q = (query || "").trim().toLowerCase();
   const mode = ["cli", "tools", "http", "ports"].includes(treeMode) ? treeMode : "cli";
+  const totalCliLeaves = atlas.cliCommands.reduce((s, c) => s + (c.children?.length || 0), 0);
   const body =
     mode === "cli"
-      ? buildCliTreeHtml(atlas, q)
+      ? buildCliTreeHtml(atlas, q, selectedCliLeaf)
       : mode === "tools"
         ? buildToolsTreeHtml(atlas, q)
         : mode === "http"
           ? buildHttpTreeHtml(atlas, q)
           : buildPortsTreeHtml(atlas, q);
 
+  const placeholder =
+    mode === "cli"
+      ? "搜命令或参数，如 --image、--on、--qr…"
+      : "过滤命令、工具或路径…";
+
   return `<div class="tree-shell">
     <div class="tree-toolbar">
       <div class="seg-switch" role="tablist" aria-label="命令与接口树切换">
-        <button type="button" role="tab" data-tree-mode="cli" aria-selected="${mode === "cli"}">CLI 命令 (${atlas.cliCommands.length})</button>
+        <button type="button" role="tab" data-tree-mode="cli" aria-selected="${mode === "cli"}">CLI 命令 (${totalCliLeaves})</button>
         <button type="button" role="tab" data-tree-mode="tools" aria-selected="${mode === "tools"}">AI 工具 (${atlas.agentTools.length})</button>
         <button type="button" role="tab" data-tree-mode="http" aria-selected="${mode === "http"}">HTTP 接口 (${atlas.httpRoutes.length})</button>
         <button type="button" role="tab" data-tree-mode="ports" aria-selected="${mode === "ports"}">开发接口</button>
       </div>
-      <input id="treeFilterInput" class="tree-search" type="search" value="${esc(query)}" placeholder="过滤命令、工具或路径…" />
+      <input id="treeFilterInput" class="tree-search" type="search" value="${esc(query)}" placeholder="${placeholder}" />
     </div>
     <div class="tree-list">${body}</div>
   </div>`;

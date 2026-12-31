@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T08:24:51.103Z",
+  "generatedAt": "2026-12-31T03:24:17.705Z",
   "repo": {
     "name": "@penguinharness/world",
     "version": "0.1.0",
@@ -2246,8 +2246,25 @@
       "command": "penguin world status",
       "name": "status",
       "aliases": [],
-      "group": "接入与安全治理",
-      "children": [],
+      "group": "机器人接入、绑定与安全治理",
+      "children": [
+        {
+          "id": "status",
+          "cmd": "status",
+          "usage": "penguin world status [--json]",
+          "note": "查看 World 服务在线状态、已连接机器人数量与健康概览",
+          "example": "penguin world status --json",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ops-cmds.ts",
+          "line": 36
+        }
+      ],
       "summary": "查看服务、已连接机器人与在线状态",
       "file": "src/cli/world-entry.ts",
       "line": 312
@@ -2256,14 +2273,23 @@
       "command": "penguin world ls",
       "name": "ls",
       "aliases": [],
-      "group": "历史与增量游标",
+      "group": "查看群聊、历史与增量游标",
       "children": [
         {
+          "id": "ls-scopekey",
           "cmd": "ls [scopeKey]",
-          "flags": "--json",
-          "note": "列出机器人与空间；传 scopeKey 展示能力矩阵",
+          "usage": "penguin world ls [scopeKey] [--json]",
+          "note": "不传参数列出全部机器人与群聊；传 scopeKey 打印该空间的完整能力矩阵与绑定状态",
+          "example": "penguin world ls qq/1906706705/group/8821",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/history-cursor-cmds.ts",
-          "line": 29
+          "line": 36
         }
       ],
       "summary": "列出所有已绑定或已发现的外部空间",
@@ -2274,14 +2300,43 @@
       "command": "penguin world history",
       "name": "history",
       "aliases": [],
-      "group": "历史与增量游标",
+      "group": "查看群聊、历史与增量游标",
       "children": [
         {
+          "id": "history-scopekey",
           "cmd": "history <scopeKey>",
-          "flags": "--limit N --after-seq <n> --json",
-          "note": "拉远端/本机消息；加 --json 返回入站附件本机 localPath",
+          "usage": "penguin world history <scopeKey> [--limit N] [--since <ms>] [--since-seq <n>] [--before-seq <n>] [--json]",
+          "note": "拉取远端或本机历史消息；加 --json 可直接拿到入站图片/文件的本机落盘路径 attachments[].localPath",
+          "example": "penguin world history qq/1906706705/group/8821 --limit 30 --json",
+          "flags": [
+            {
+              "flag": "--limit",
+              "value": "N",
+              "required": false
+            },
+            {
+              "flag": "--since",
+              "value": "<ms>",
+              "required": false
+            },
+            {
+              "flag": "--since-seq",
+              "value": "<n>",
+              "required": false
+            },
+            {
+              "flag": "--before-seq",
+              "value": "<n>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/history-cursor-cmds.ts",
-          "line": 118
+          "line": 129
         }
       ],
       "summary": "拉取指定空间的远端或本机历史（支持 --after-seq）",
@@ -2295,14 +2350,135 @@
         "bindings",
         "hook"
       ],
-      "group": "接入与安全治理",
+      "group": "机器人接入、绑定与安全治理",
       "children": [
         {
-          "cmd": "binding ls / set / rm",
-          "flags": "--on mention|all|off --retain-history --offline-catchup",
-          "note": "管理空间到会话的绑定、历史留存与离线策略",
+          "id": "binding-ls",
+          "cmd": "binding ls",
+          "usage": "penguin world binding ls [--json]",
+          "note": "查看所有群聊/私聊/PR 到 AI 会话的绑定规则",
+          "example": "penguin world binding ls",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/binding-cmds.ts",
-          "line": 1
+          "line": 99
+        },
+        {
+          "id": "binding-set",
+          "cmd": "binding set",
+          "usage": "penguin world binding set --scope <scopeKey> --session <sessionId> [--name <name>] [--on off|mention|all] [--back off|reply|send] [--emit final|each] [--observe] [--split] [--markdown] [--retain-history] [--allow-proactive-tool|--no-allow-proactive-tool] [--sync-desktop-output|--no-sync-desktop-output] [--offline-catchup skip_to_now|digest_batch|replay_recent] [--inbound-filter <name>] [--outbound-filter <name>] [--json]",
+          "note": "配置单群接收模式（off/mention/all）、回复方式、本机历史留存、离线补拉与过滤脚本",
+          "example": "penguin world binding set --scope qq/1906706705/group/8821 --session sess_main --on mention --retain-history --offline-catchup skip_to_now",
+          "flags": [
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": true
+            },
+            {
+              "flag": "--session",
+              "value": "<sessionId>",
+              "required": true
+            },
+            {
+              "flag": "--name",
+              "value": "<name>",
+              "required": false
+            },
+            {
+              "flag": "--on",
+              "value": "off|mention|all",
+              "required": false
+            },
+            {
+              "flag": "--back",
+              "value": "off|reply|send",
+              "required": false
+            },
+            {
+              "flag": "--emit",
+              "value": "final|each",
+              "required": false
+            },
+            {
+              "flag": "--observe",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--split",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--markdown",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--retain-history",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--allow-proactive-tool|--no-allow-proactive-tool",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--sync-desktop-output|--no-sync-desktop-output",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--offline-catchup",
+              "value": "skip_to_now|digest_batch|replay_recent",
+              "required": false
+            },
+            {
+              "flag": "--inbound-filter",
+              "value": "<name>",
+              "required": false
+            },
+            {
+              "flag": "--outbound-filter",
+              "value": "<name>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/binding-cmds.ts",
+          "line": 309
+        },
+        {
+          "id": "binding-rm-name",
+          "cmd": "binding rm <name>",
+          "usage": "penguin world binding rm <name> [--purge-history] [--json]",
+          "note": "解除指定群的会话绑定（加 --purge-history 可同步清空该群本机历史）",
+          "example": "penguin world binding rm qq-group-8821",
+          "flags": [
+            {
+              "flag": "--purge-history",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/binding-cmds.ts",
+          "line": 403
         }
       ],
       "summary": "管理空间到会话的绑定、触发规则与离线补拉策略",
@@ -2315,21 +2491,91 @@
       "aliases": [
         "cursors"
       ],
-      "group": "历史与增量游标",
+      "group": "查看群聊、历史与增量游标",
       "children": [
         {
-          "cmd": "cursor get <consumer> <scopeKey>",
-          "flags": "--json",
-          "note": "读取上次消费水位线（默认 0）",
+          "id": "cursor-ls",
+          "cmd": "cursor ls",
+          "usage": "penguin world cursor ls [--consumer <c>] [--scope <scopeKey>] [--json]",
+          "note": "列出所有已保存的消费进度游标",
+          "example": "penguin world cursor ls --consumer daily-digest",
+          "flags": [
+            {
+              "flag": "--consumer",
+              "value": "<c>",
+              "required": false
+            },
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/history-cursor-cmds.ts",
-          "line": 165
+          "line": 177
         },
         {
-          "cmd": "cursor set <consumer> <scopeKey>",
-          "flags": "--seq <n>",
-          "note": "送达成功后再推进游标，保证幂等不漏读",
+          "id": "cursor-get-consumer-scopekey",
+          "cmd": "cursor get <consumer> <scopeKey>",
+          "usage": "penguin world cursor get <consumer> <scopeKey> [--json]",
+          "note": "读取某任务上次读到哪条消息（未设置默认返回 0）",
+          "example": "penguin world cursor get daily-digest qq/1906706705/group/8821 --json",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/history-cursor-cmds.ts",
-          "line": 165
+          "line": 223
+        },
+        {
+          "id": "cursor-set-consumer-scopekey",
+          "cmd": "cursor set <consumer> <scopeKey>",
+          "usage": "penguin world cursor set <consumer> <scopeKey> --seq <n> [--meta '<json>'] [--json]",
+          "note": "确认汇总送达后再推进游标，确保定时任务幂等不重复、不漏读",
+          "example": "penguin world cursor set daily-digest qq/1906706705/group/8821 --seq 1820",
+          "flags": [
+            {
+              "flag": "--seq",
+              "value": "<n>",
+              "required": true
+            },
+            {
+              "flag": "--meta",
+              "value": "'<json>'",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/history-cursor-cmds.ts",
+          "line": 304
+        },
+        {
+          "id": "cursor-rm-consumer-scopekey",
+          "cmd": "cursor rm <consumer> <scopeKey>",
+          "usage": "penguin world cursor rm <consumer> <scopeKey> [--json]",
+          "note": "清除指定任务的消费游标",
+          "example": "penguin world cursor rm daily-digest qq/1906706705/group/8821",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/history-cursor-cmds.ts",
+          "line": 361
         }
       ],
       "summary": "读写增量消费游标，用于幂等定时汇总",
@@ -2340,14 +2586,209 @@
       "command": "penguin world auth",
       "name": "auth",
       "aliases": [],
-      "group": "接入与安全治理",
+      "group": "机器人接入、绑定与安全治理",
       "children": [
         {
-          "cmd": "auth status / set / owners / claim",
-          "flags": "--prompt --group-join-policy discover_only",
-          "note": "0o600 录入密钥、测试连接与本机认主",
+          "id": "auth-status",
+          "cmd": "auth status",
+          "usage": "penguin world auth status [--json]",
+          "note": "检查所有已配置机器人账号的连接状态与在线情况",
+          "example": "penguin world auth status",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/auth-cmds.ts",
-          "line": 1
+          "line": 39
+        },
+        {
+          "id": "auth-start-platform",
+          "cmd": "auth start <platform>",
+          "usage": "penguin world auth start <platform> [--json]",
+          "note": "启动指定平台（qq / feishu / discord / telegram / github / wechat）的交互式接入指引",
+          "example": "penguin world auth start feishu",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/auth-cmds.ts",
+          "line": 101
+        },
+        {
+          "id": "auth-login-qq-wechat-qr",
+          "cmd": "auth login <qq|wechat> --qr",
+          "usage": "penguin world auth login <qq|wechat> --qr [--session <id>] [--no-wait] [--timeout-sec <n>] [--json]",
+          "note": "在终端输出二维码扫码直连 QQ 或微信通道",
+          "example": "penguin world auth login wechat --qr --timeout-sec 180",
+          "flags": [
+            {
+              "flag": "--qr",
+              "value": "[--session",
+              "required": true
+            },
+            {
+              "flag": "--no-wait",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--timeout-sec",
+              "value": "<n>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/auth-qr.ts",
+          "line": 126
+        },
+        {
+          "id": "auth-onetime-platform",
+          "cmd": "auth onetime <platform>",
+          "usage": "penguin world auth onetime <platform> [--json]",
+          "note": "生成 5 分钟一次性本机安全表单链接用于录入密钥（避免明文进终端历史）",
+          "example": "penguin world auth onetime discord",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/auth-cmds.ts",
+          "line": 163
+        },
+        {
+          "id": "auth-set-platform",
+          "cmd": "auth set <platform>",
+          "usage": "penguin world auth set <platform> [--prompt] [--bot-id <id>] [--label <name>] [--agent <id>] [--app-id <id>] [--app-secret <sec>] [--token <tok>] [--bot-token <tok>] [--installation-id <id>] [--private-key-path <path>] [--repos <a/b,c/d>] [--granularity per_channel|per_account] [--group-join-policy discover_only|auto_session] [--json]",
+          "note": "通过 --prompt 安全交互写入平台密钥（0o600 落盘）并配置建群默认策略",
+          "example": "penguin world auth set github --prompt --installation-id 123456 --private-key-path ./app.pem --repos org/app",
+          "flags": [
+            {
+              "flag": "--prompt",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--bot-id",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--label",
+              "value": "<name>",
+              "required": false
+            },
+            {
+              "flag": "--agent",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--app-id",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--app-secret",
+              "value": "<sec>",
+              "required": false
+            },
+            {
+              "flag": "--token",
+              "value": "<tok>",
+              "required": false
+            },
+            {
+              "flag": "--bot-token",
+              "value": "<tok>",
+              "required": false
+            },
+            {
+              "flag": "--installation-id",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--private-key-path",
+              "value": "<path>",
+              "required": false
+            },
+            {
+              "flag": "--repos",
+              "value": "<a/b,c/d>",
+              "required": false
+            },
+            {
+              "flag": "--granularity",
+              "value": "per_channel|per_account",
+              "required": false
+            },
+            {
+              "flag": "--group-join-policy",
+              "value": "discover_only|auto_session",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/auth-cmds.ts",
+          "line": 349
+        },
+        {
+          "id": "auth-owners",
+          "cmd": "auth owners",
+          "usage": "penguin world auth owners [--json]",
+          "note": "列出私聊过机器人、等待本机确认的候选首位主人",
+          "example": "penguin world auth owners",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/auth-cmds.ts",
+          "line": 465
+        },
+        {
+          "id": "auth-claim-owner",
+          "cmd": "auth claim-owner",
+          "usage": "penguin world auth claim-owner <platform> <botId> <senderId> [--label <name>] [--no-bind] [--json]",
+          "note": "在本机认领首位授权主人（仅允许本机执行，杜绝远端冒领）",
+          "example": "penguin world auth claim-owner qq 1906706705 U_OWNER_01 --label \"主人\"",
+          "flags": [
+            {
+              "flag": "--label",
+              "value": "<name>",
+              "required": false
+            },
+            {
+              "flag": "--no-bind",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/auth-cmds.ts",
+          "line": 516
         }
       ],
       "summary": "安全录入凭据、测试连接与认领首位主人",
@@ -2360,14 +2801,157 @@
       "aliases": [
         "filters"
       ],
-      "group": "扩展与过滤自动化",
+      "group": "群聊扩展插件与消息过滤",
       "children": [
         {
-          "cmd": "filter ls / test / revisions / rollback / sync",
-          "flags": "<name>",
-          "note": "双向过滤脚本试跑、SHA-256 快照回滚与目录同步",
+          "id": "filter-ls-presets",
+          "cmd": "filter ls / presets",
+          "usage": "penguin world filter ls [--direction inbound|outbound] [--binding <name>] [--scope <scopeKey>] [--json]",
+          "note": "查看当前入站/出站过滤规则与内置零代码预设",
+          "example": "penguin world filter presets",
+          "flags": [
+            {
+              "flag": "--direction",
+              "value": "inbound|outbound",
+              "required": false
+            },
+            {
+              "flag": "--binding",
+              "value": "<name>",
+              "required": false
+            },
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/filter-cmds.ts",
-          "line": 1
+          "line": 50
+        },
+        {
+          "id": "filter-set-name",
+          "cmd": "filter set <name>",
+          "usage": "penguin world filter set <name> --scope <scopeKey|*> --kind debounce|command [--direction inbound|outbound] [--on-error drop|dispatch|send] [--window-ms <n>] [--command <cmd>] [--json]",
+          "note": "配置 3 秒连发防抖合并或外部入站/出站脱敏过滤脚本",
+          "example": "penguin world filter set burst3s --scope '*' --kind debounce --window-ms 3000",
+          "flags": [
+            {
+              "flag": "--scope",
+              "value": "<scopeKey|*>",
+              "required": true
+            },
+            {
+              "flag": "--kind",
+              "value": "debounce|command",
+              "required": true
+            },
+            {
+              "flag": "--direction",
+              "value": "inbound|outbound",
+              "required": false
+            },
+            {
+              "flag": "--on-error",
+              "value": "drop|dispatch|send",
+              "required": false
+            },
+            {
+              "flag": "--window-ms",
+              "value": "<n>",
+              "required": false
+            },
+            {
+              "flag": "--command",
+              "value": "<cmd>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/filter-cmds.ts",
+          "line": 251
+        },
+        {
+          "id": "filter-test-name",
+          "cmd": "filter test <name>",
+          "usage": "penguin world filter test <name> [--event <id>] [--scope <scopeKey>] [--json-sample '<json>'] [--json]",
+          "note": "在无密钥隔离沙箱里干跑测试过滤脚本",
+          "example": "penguin world filter test redact --json-sample '{\"text\":\"token=abc\"}'",
+          "flags": [
+            {
+              "flag": "--event",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--json-sample",
+              "value": "'<json>'",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/filter-revision-cmds.ts",
+          "line": 61
+        },
+        {
+          "id": "filter-revisions-rollback-sync",
+          "cmd": "filter revisions / rollback / sync",
+          "usage": "penguin world filter sync <dir> [--scope <scopeKey>] [--direction inbound|outbound] [--json]",
+          "note": "查看 SHA-256 快照、原子回滚或把本地 *.mjs 目录批量体检同步",
+          "example": "penguin world filter sync ./world-filters --direction outbound",
+          "flags": [
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--direction",
+              "value": "inbound|outbound",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/filter-revision-cmds.ts",
+          "line": 263
+        },
+        {
+          "id": "filter-rm-name",
+          "cmd": "filter rm <name>",
+          "usage": "penguin world filter rm <name> [--json]",
+          "note": "删除指定过滤规则",
+          "example": "penguin world filter rm burst3s",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/filter-cmds.ts",
+          "line": 347
         }
       ],
       "summary": "管理双向过滤脚本、沙箱试跑、版本回滚与目录同步",
@@ -2381,14 +2965,328 @@
         "extension",
         "extensions"
       ],
-      "group": "扩展与过滤自动化",
+      "group": "群聊扩展插件与消息过滤",
       "children": [
         {
-          "cmd": "ext ls / run / test / logs / import",
-          "flags": "<name> --json",
-          "note": "管理零凭据常驻扩展、沙箱试跑与 GitHub 导入",
+          "id": "ext-ls",
+          "cmd": "ext ls",
+          "usage": "penguin world ext ls [--scope <scopeKey>] [--json]",
+          "note": "列出已安装的常驻扩展及启停/沙箱状态",
+          "example": "penguin world ext ls",
+          "flags": [
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/ext-cmds.ts",
-          "line": 1
+          "line": 83
+        },
+        {
+          "id": "ext-create-name",
+          "cmd": "ext create <name>",
+          "usage": "penguin world ext create <name> [--template <id>] [--scope <scopeKey>] [--title <t>] [--mode standard|restricted] [--disabled] [--json]",
+          "note": "新建一个零凭据常驻扩展骨架",
+          "example": "penguin world ext create checkin --mode restricted",
+          "flags": [
+            {
+              "flag": "--template",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--title",
+              "value": "<t>",
+              "required": false
+            },
+            {
+              "flag": "--mode",
+              "value": "standard|restricted",
+              "required": false
+            },
+            {
+              "flag": "--disabled",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-cmds.ts",
+          "line": 173
+        },
+        {
+          "id": "ext-read-save-name",
+          "cmd": "ext read / save <name>",
+          "usage": "penguin world ext save <name> --file <path> [--scope <scopeKey>] [--note <n>] [--mode standard|restricted] [--json]",
+          "note": "读取或提交更新扩展源码并自动生成版本快照",
+          "example": "penguin world ext save checkin --file ./checkin.mjs --note \"新增连续签到\"",
+          "flags": [
+            {
+              "flag": "--file",
+              "value": "<path>",
+              "required": true
+            },
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--note",
+              "value": "<n>",
+              "required": false
+            },
+            {
+              "flag": "--mode",
+              "value": "standard|restricted",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-cmds.ts",
+          "line": 273
+        },
+        {
+          "id": "ext-test-name",
+          "cmd": "ext test <name>",
+          "usage": "penguin world ext test <name> [--text <t>] [--kind <k>] [--sub-type <st>] [--scope <scopeKey>] [--outbound-text <t>] [--schedule <id>] [--json]",
+          "note": "在内存临时沙箱里模拟试跑扩展，零副作用不发群",
+          "example": "penguin world ext test checkin --text \"/签到\" --json",
+          "flags": [
+            {
+              "flag": "--text",
+              "value": "<t>",
+              "required": false
+            },
+            {
+              "flag": "--kind",
+              "value": "<k>",
+              "required": false
+            },
+            {
+              "flag": "--sub-type",
+              "value": "<st>",
+              "required": false
+            },
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--outbound-text",
+              "value": "<t>",
+              "required": false
+            },
+            {
+              "flag": "--schedule",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-cmds.ts",
+          "line": 345
+        },
+        {
+          "id": "ext-run-commandtext",
+          "cmd": "ext run <commandText>",
+          "usage": "penguin world ext run <commandText> [--scope <scopeKey>] [--name <extName>] [--deliver] [--json]",
+          "note": "直接从终端触发一条扩展斜杠指令（加 --deliver 同步发回群）",
+          "example": "penguin world ext run \"/群梳理 24\" --scope qq/1906706705/group/8821",
+          "flags": [
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--name",
+              "value": "<extName>",
+              "required": false
+            },
+            {
+              "flag": "--deliver",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-cmds.ts",
+          "line": 745
+        },
+        {
+          "id": "ext-toggle-mode-name",
+          "cmd": "ext toggle / mode <name>",
+          "usage": "penguin world ext mode <name> standard|restricted [--json]",
+          "note": "启停扩展或切换 standard / restricted 沙箱权限级别",
+          "example": "penguin world ext toggle checkin --on",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-cmds.ts",
+          "line": 555
+        },
+        {
+          "id": "ext-import-file-url",
+          "cmd": "ext import <file|url>",
+          "usage": "penguin world ext import <file|url> [--inspect-only] [--scopes s1,s2] [--overwrite] [--json]",
+          "note": "从本地包或个人 GitHub 仓库体检并安全导入扩展",
+          "example": "penguin world ext import https://github.com/SXP-Simon/penguin-world-extensions/tree/main/extensions/group-digest --inspect-only",
+          "flags": [
+            {
+              "flag": "--inspect-only",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--scopes",
+              "value": "s1,s2",
+              "required": false
+            },
+            {
+              "flag": "--overwrite",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-pkg-cmds.ts",
+          "line": 698
+        },
+        {
+          "id": "ext-export-name",
+          "cmd": "ext export <name>",
+          "usage": "penguin world ext export <name> [--format json|zip] [--out <path>] [--json]",
+          "note": "将多文件扩展打包导出为 JSON 或 ZIP 分享给他人",
+          "example": "penguin world ext export group-digest --format zip --out ./group-digest.zip",
+          "flags": [
+            {
+              "flag": "--format",
+              "value": "json|zip",
+              "required": false
+            },
+            {
+              "flag": "--out",
+              "value": "<path>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-pkg-cmds.ts",
+          "line": 615
+        },
+        {
+          "id": "ext-kv-data-config-logs",
+          "cmd": "ext kv / data / config / logs",
+          "usage": "penguin world ext kv <name> [--scope <scopeKey>] [--prefix <p>] [--limit <n>] [--json]",
+          "note": "查看扩展的本群 KV 数据、落盘文件、配置 JSON 与运行日志",
+          "example": "penguin world ext logs group-digest --limit 20",
+          "flags": [
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--prefix",
+              "value": "<p>",
+              "required": false
+            },
+            {
+              "flag": "--limit",
+              "value": "<n>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-cmds.ts",
+          "line": 690
+        },
+        {
+          "id": "ext-revisions-rollback",
+          "cmd": "ext revisions / rollback",
+          "usage": "penguin world ext rollback <name> <rev> [--json]",
+          "note": "查看扩展历史版本快照并一键回滚到健康版本",
+          "example": "penguin world ext revisions group-digest --limit 10",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-cmds.ts",
+          "line": 511
+        },
+        {
+          "id": "ext-scope-policy-name",
+          "cmd": "ext scope-policy <name>",
+          "usage": "penguin world ext scope-policy <name> --mode <all|only|except> [--scopes s1,s2] [--json]",
+          "note": "精细控制某个扩展只在哪些群生效或排除哪些群",
+          "example": "penguin world ext scope-policy group-digest --mode only --scopes qq/1906706705/group/8821",
+          "flags": [
+            {
+              "flag": "--mode",
+              "value": "<all|only|except>",
+              "required": true
+            },
+            {
+              "flag": "--scopes",
+              "value": "s1,s2",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ext-pkg-cmds.ts",
+          "line": 529
         }
       ],
       "summary": "管理常驻扩展（启停、试跑、日志、导入/导出）",
@@ -2401,8 +3299,25 @@
       "aliases": [
         "recipes"
       ],
-      "group": "接入与安全治理",
-      "children": [],
+      "group": "机器人接入、绑定与安全治理",
+      "children": [
+        {
+          "id": "guide-topic",
+          "cmd": "guide [topic]",
+          "usage": "penguin world guide [onboarding|multi_group|group_timing|router_worker|cli_atoms] [--json]",
+          "note": "在终端打印内置的场景化接入与协作配方",
+          "example": "penguin world guide onboarding",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/security-cmds.ts",
+          "line": 466
+        }
+      ],
       "summary": "输出接入与多群协作配方指南",
       "file": "src/cli/world-entry.ts",
       "line": 337
@@ -2411,14 +3326,38 @@
       "command": "penguin world handover",
       "name": "handover",
       "aliases": [],
-      "group": "运行与并发控制",
+      "group": "并发工作树与对话控制",
       "children": [
         {
+          "id": "handover-scopekey",
           "cmd": "handover <scopeKey>",
-          "flags": "--prompt '<task>'",
-          "note": "派生隔离 Git Worktree 后台 Worker 并建立精确绑定",
+          "usage": "penguin world handover <scopeKey> [--session <id>] [--title <t>] [--release] [--json]",
+          "note": "为复杂任务或 PR 派生隔离 Git Worktree 后台 Worker（加 --release 完成后摘绑回收）",
+          "example": "penguin world handover github/bot/repo/org/app/pr/42 --title 'Fix empty state'",
+          "flags": [
+            {
+              "flag": "--session",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--title",
+              "value": "<t>",
+              "required": false
+            },
+            {
+              "flag": "--release",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/worker-cmds.ts",
-          "line": 1
+          "line": 198
         }
       ],
       "summary": "将复杂任务派发至独立 Git Worktree 后台 Worker",
@@ -2431,14 +3370,49 @@
       "aliases": [
         "worker"
       ],
-      "group": "运行与并发控制",
+      "group": "并发工作树与对话控制",
       "children": [
         {
-          "cmd": "workers ls / stop",
-          "flags": "--json",
-          "note": "查看或终止后台 Worktree Worker",
+          "id": "workers-ls",
+          "cmd": "workers ls",
+          "usage": "penguin world workers ls [--scope <scopeKey>] [--status running|completed|failed|awaiting_human] [--json]",
+          "note": "列出当前所有后台 Worktree Worker 的运行状态",
+          "example": "penguin world workers ls --status running",
+          "flags": [
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--status",
+              "value": "running|completed|failed|awaiting_human",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/worker-cmds.ts",
-          "line": 1
+          "line": 300
+        },
+        {
+          "id": "workers-status-sessionid",
+          "cmd": "workers status <sessionId>",
+          "usage": "penguin world workers status <sessionId> [--json]",
+          "note": "查看单个后台 Worker 的执行详情与关联 PR",
+          "example": "penguin world workers status sess_w42",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/worker-cmds.ts",
+          "line": 388
         }
       ],
       "summary": "查看或管理后台 Worker 运行状态",
@@ -2449,14 +3423,33 @@
       "command": "penguin world stop",
       "name": "stop",
       "aliases": [],
-      "group": "运行与并发控制",
+      "group": "并发工作树与对话控制",
       "children": [
         {
+          "id": "stop-scopekey",
           "cmd": "stop <scopeKey>",
-          "flags": "",
-          "note": "立即中止当前会话活跃轮次并清空排队",
+          "usage": "penguin world stop <scopeKey> [--session <id>] [--reason <text>] [--json]",
+          "note": "立刻中止该群正在运行的 AI 轮次并清空排队",
+          "example": "penguin world stop qq/1906706705/group/8821",
+          "flags": [
+            {
+              "flag": "--session",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--reason",
+              "value": "<text>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/ops-cmds.ts",
-          "line": 1
+          "line": 72
         }
       ],
       "summary": "中止指定空间或会话正在运行的 AI 轮次",
@@ -2467,14 +3460,28 @@
       "command": "penguin world relay",
       "name": "relay",
       "aliases": [],
-      "group": "运行与并发控制",
+      "group": "并发工作树与对话控制",
       "children": [
         {
-          "cmd": "relay <from> <to>",
-          "flags": "--text <msg>",
-          "note": "跨会话传递消息与上下文",
+          "id": "relay-fromscope-toscope",
+          "cmd": "relay <fromScope> <toScope>",
+          "usage": "penguin world relay <fromScopeKey> <toScopeKey> [--force] [--json]",
+          "note": "在两个空间绑定的会话之间转发上下文",
+          "example": "penguin world relay qq/bot/group/1 feishu/bot/group/2",
+          "flags": [
+            {
+              "flag": "--force",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/ops-cmds.ts",
-          "line": 1
+          "line": 140
         }
       ],
       "summary": "跨会话传递消息或上下文",
@@ -2485,14 +3492,43 @@
       "command": "penguin world ask",
       "name": "ask",
       "aliases": [],
-      "group": "运行与并发控制",
+      "group": "并发工作树与对话控制",
       "children": [
         {
+          "id": "ask-scopekey",
           "cmd": "ask <scopeKey>",
-          "flags": "--question <q> --options a,b",
-          "note": "向群/私聊发起 2–4 选项交互提问卡",
+          "usage": "penguin world ask <scopeKey> --question <text> --options <a,b,c> [--session <id>] [--timeout-sec <n>] [--json]",
+          "note": "向指定群或私聊发起 2–4 个选项的交互提问卡并等待答复",
+          "example": "penguin world ask feishu/bot/group/2 --question \"下午是否发布？\" --options \"发布,延后\"",
+          "flags": [
+            {
+              "flag": "--question",
+              "value": "<text>",
+              "required": true
+            },
+            {
+              "flag": "--options",
+              "value": "<a,b,c>",
+              "required": true
+            },
+            {
+              "flag": "--session",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--timeout-sec",
+              "value": "<n>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/ops-cmds.ts",
-          "line": 1
+          "line": 219
         }
       ],
       "summary": "向指定空间发起 2–4 选项交互式提问",
@@ -2505,8 +3541,30 @@
       "aliases": [
         "session"
       ],
-      "group": "运行与并发控制",
-      "children": [],
+      "group": "并发工作树与对话控制",
+      "children": [
+        {
+          "id": "sessions",
+          "cmd": "sessions",
+          "usage": "penguin world sessions [--account <name>] [--json]",
+          "note": "列出当前与外部群聊关联的全部 Penguin 会话",
+          "example": "penguin world sessions",
+          "flags": [
+            {
+              "flag": "--account",
+              "value": "<name>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/ops-cmds.ts",
+          "line": 319
+        }
+      ],
       "summary": "查看与空间关联的会话列表",
       "file": "src/cli/world-entry.ts",
       "line": 351
@@ -2515,14 +3573,43 @@
       "command": "penguin world explain",
       "name": "explain",
       "aliases": [],
-      "group": "运行与并发控制",
+      "group": "并发工作树与对话控制",
       "children": [
         {
-          "cmd": "explain <scopeKey>",
-          "flags": "--json",
-          "note": "无副作用预演路由命中原因与动作可用性",
+          "id": "explain",
+          "cmd": "explain",
+          "usage": "penguin world explain [--preset <p>] [--scope <scopeKey>] [--text <text>] [--mention] [--json]",
+          "note": "无副作用预演某条模拟消息会命中哪条绑定、被拦截还是唤醒 AI",
+          "example": "penguin world explain --scope qq/1906706705/group/8821 --text \"你好\" --mention",
+          "flags": [
+            {
+              "flag": "--preset",
+              "value": "<p>",
+              "required": false
+            },
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--text",
+              "value": "<text>",
+              "required": false
+            },
+            {
+              "flag": "--mention",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/ops-cmds.ts",
-          "line": 1
+          "line": 399
         }
       ],
       "summary": "查看消息路由命中原因与近期活动链路",
@@ -2533,28 +3620,110 @@
       "command": "penguin world call",
       "name": "call",
       "aliases": [],
-      "group": "收发与平台动作",
+      "group": "收发消息与执行平台动作",
       "children": [
         {
+          "id": "call-send-scopekey",
           "cmd": "call send <scopeKey>",
-          "flags": "--text <msg> --image <path> --file <path> --json",
-          "note": "主动发文本/图片/本地文件（可重复传 --image / --file）",
+          "usage": "penguin world call send <scopeKey> [--text <msg>] [--image <path>] [--file <path>] [--markdown|--no-markdown] [--session <id>] [--json]",
+          "note": "向任意群聊或私聊主动发送文本、图片或本地文件（--image / --file 可重复传多个）",
+          "example": "penguin world call send qq/1906706705/group/8821 --text \"最新图表\" --image ./chart.png --file ./report.pdf",
+          "flags": [
+            {
+              "flag": "--text",
+              "value": "<msg>",
+              "required": false
+            },
+            {
+              "flag": "--image",
+              "value": "<path>",
+              "required": false
+            },
+            {
+              "flag": "--file",
+              "value": "<path>",
+              "required": false
+            },
+            {
+              "flag": "--markdown|--no-markdown",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--session",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/call-cmds.ts",
-          "line": 169
+          "line": 182
         },
         {
+          "id": "call-reply-scopekey",
           "cmd": "call reply <scopeKey>",
-          "flags": "--to <eventId> --text <msg>",
-          "note": "沿原消息 ID 引用回复",
+          "usage": "penguin world call reply <scopeKey> --to <eventId> --text <msg> [--markdown|--no-markdown] [--session <id>] [--json]",
+          "note": "沿原消息 ID 引用回复到指定群聊或评论线程",
+          "example": "penguin world call reply qq/1906706705/group/8821 --to msg_101 --text \"已核对完毕\"",
+          "flags": [
+            {
+              "flag": "--to",
+              "value": "<eventId>",
+              "required": true
+            },
+            {
+              "flag": "--text",
+              "value": "<msg>",
+              "required": true
+            },
+            {
+              "flag": "--markdown|--no-markdown",
+              "value": "",
+              "required": false
+            },
+            {
+              "flag": "--session",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/call-cmds.ts",
-          "line": 91
+          "line": 103
         },
         {
+          "id": "call-action-scopekey",
           "cmd": "call <action> <scopeKey>",
-          "flags": "--args '<json>'",
-          "note": "直接调平台统一动作（github.pr.files / message.edit 等）",
+          "usage": "penguin world call <action> <scopeKey> [--args '<json>'] [--event <id>] [--json]",
+          "note": "直接调用平台原子动作（如 github.pr.files / github.pr.checks / message.edit / discord.commands.sync）",
+          "example": "penguin world call github.pr.files github/bot/repo/org/app/pr/42 --json",
+          "flags": [
+            {
+              "flag": "--args",
+              "value": "'<json>'",
+              "required": false
+            },
+            {
+              "flag": "--event",
+              "value": "<id>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/call-cmds.ts",
-          "line": 265
+          "line": 276
         }
       ],
       "summary": "直接调用平台统一动作（send / reply / github.* 等）",
@@ -2567,14 +3736,70 @@
       "aliases": [
         "controller"
       ],
-      "group": "接入与安全治理",
+      "group": "机器人接入、绑定与安全治理",
       "children": [
         {
-          "cmd": "controllers ls / add / rm",
-          "flags": "<account> <senderId>",
-          "note": "管理账号级授权控制人名单",
+          "id": "controllers-ls-account",
+          "cmd": "controllers ls <account>",
+          "usage": "penguin world controllers ls <accountName> [--json]",
+          "note": "查看指定机器人账号的授权主人/控制人名单",
+          "example": "penguin world controllers ls qq-main",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/security-cmds.ts",
-          "line": 1
+          "line": 185
+        },
+        {
+          "id": "controllers-grant-account-senderid",
+          "cmd": "controllers grant <account> <senderId>",
+          "usage": "penguin world controllers grant <accountName> <senderId> [--label <name>] [--scope <scopeKey>] [--chat <label>] [--json]",
+          "note": "授予指定成员该账号的控制人权限",
+          "example": "penguin world controllers grant qq-main U_DEV_02 --label \"协作者\"",
+          "flags": [
+            {
+              "flag": "--label",
+              "value": "<name>",
+              "required": false
+            },
+            {
+              "flag": "--scope",
+              "value": "<scopeKey>",
+              "required": false
+            },
+            {
+              "flag": "--chat",
+              "value": "<label>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/security-cmds.ts",
+          "line": 186
+        },
+        {
+          "id": "controllers-revoke-account-senderid",
+          "cmd": "controllers revoke <account> <senderId>",
+          "usage": "penguin world controllers revoke <accountName> <senderId> [--json]",
+          "note": "撤销指定成员的控制人权限",
+          "example": "penguin world controllers revoke qq-main U_DEV_02",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/security-cmds.ts",
+          "line": 187
         }
       ],
       "summary": "管理账号级授权控制人名单",
@@ -2585,14 +3810,44 @@
       "command": "penguin world security",
       "name": "security",
       "aliases": [],
-      "group": "接入与安全治理",
+      "group": "机器人接入、绑定与安全治理",
       "children": [
         {
-          "cmd": "security get / set",
-          "flags": "chat_only | web_readonly | workspace_readonly",
-          "note": "调整普通群成员工具沙箱策略",
+          "id": "security-get-account",
+          "cmd": "security get <account>",
+          "usage": "penguin world security get <accountName> [--json]",
+          "note": "查看指定机器人账号当前的普通群成员安全沙箱策略",
+          "example": "penguin world security get qq-main",
+          "flags": [
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/security-cmds.ts",
-          "line": 1
+          "line": 309
+        },
+        {
+          "id": "security-set-account",
+          "cmd": "security set <account>",
+          "usage": "penguin world security set <accountName> --policy chat_only|web_readonly|workspace_readonly|inherit [--json]",
+          "note": "切换普通群友可用工具范围（默认 chat_only，可按需切为仅安全联网检索 web_readonly）",
+          "example": "penguin world security set qq-main --policy web_readonly",
+          "flags": [
+            {
+              "flag": "--policy",
+              "value": "chat_only|web_readonly|workspace_readonly|inherit",
+              "required": true
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/security-cmds.ts",
+          "line": 310
         }
       ],
       "summary": "查看或调整普通群成员安全沙箱策略",
@@ -2605,14 +3860,80 @@
       "aliases": [
         "approval"
       ],
-      "group": "接入与安全治理",
+      "group": "机器人接入、绑定与安全治理",
       "children": [
         {
-          "cmd": "approvals ls / approve / reject",
-          "flags": "<approvalId>",
-          "note": "本机终端审批 PR 合并、跨群共享或外发文件",
+          "id": "approvals-ls",
+          "cmd": "approvals ls",
+          "usage": "penguin world approvals ls [--status pending|approved|rejected] [--json]",
+          "note": "查看待审批的高危请求（合并 PR、跨群传数据、发本地文件等）",
+          "example": "penguin world approvals ls --status pending",
+          "flags": [
+            {
+              "flag": "--status",
+              "value": "pending|approved|rejected",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
           "file": "src/cli/approvals-cmds.ts",
-          "line": 1
+          "line": 143
+        },
+        {
+          "id": "approvals-approve-id",
+          "cmd": "approvals approve <id>",
+          "usage": "penguin world approvals approve <id> [--version <n>] [--note <text>] [--json]",
+          "note": "在终端批准指定高危操作并立刻触发真实执行",
+          "example": "penguin world approvals approve apr_9f2a --note \"CI 全绿，同意合入\"",
+          "flags": [
+            {
+              "flag": "--version",
+              "value": "<n>",
+              "required": false
+            },
+            {
+              "flag": "--note",
+              "value": "<text>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/approvals-cmds.ts",
+          "line": 144
+        },
+        {
+          "id": "approvals-reject-id",
+          "cmd": "approvals reject <id>",
+          "usage": "penguin world approvals reject <id> [--version <n>] [--note <text>] [--json]",
+          "note": "拒绝指定高危操作并通知发起会话",
+          "example": "penguin world approvals reject apr_9f2a --note \"先补单测再合\"",
+          "flags": [
+            {
+              "flag": "--version",
+              "value": "<n>",
+              "required": false
+            },
+            {
+              "flag": "--note",
+              "value": "<text>",
+              "required": false
+            },
+            {
+              "flag": "--json",
+              "value": "",
+              "required": false
+            }
+          ],
+          "file": "src/cli/approvals-cmds.ts",
+          "line": 145
         }
       ],
       "summary": "查看、批准或拒绝待审批高危操作",
